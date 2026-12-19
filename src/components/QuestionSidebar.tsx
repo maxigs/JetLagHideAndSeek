@@ -39,7 +39,7 @@ export const QuestionSidebar = () => {
     return (
         <Sidebar>
             <div className="flex items-center justify-between">
-                <h2 className="ml-4 mt-4 font-display text-2xl">
+                <h2 className="mx-2 mt-2 rounded-md bg-primary px-3 py-2 font-display text-2xl font-black uppercase tracking-tight text-primary-foreground">
                     {t.questions.sidebar.title}
                 </h2>
                 <SidebarCloseIcon

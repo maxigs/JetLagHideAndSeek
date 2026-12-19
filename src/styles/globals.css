@@ -6,21 +6,20 @@
 
 /* Design tokens: the colours point at the light/dark variables below */
 @theme inline {
-    --color-jetlag: #101b26;
+    --color-jetlag: #252c38;
     --color-link: hsl(var(--link));
     --color-warning: hsl(var(--warning));
 
-    /* Question categories, as in the home game's question menu */
-    --color-question-radar: #e06a12;
-    --color-question-radar-foreground: #101b26;
-    --color-question-thermometer: #f5bd2a;
-    --color-question-thermometer-foreground: #101b26;
-    --color-question-matching: #252c38;
-    --color-question-matching-foreground: #ffffff;
-    --color-question-measuring: #2e7f3e;
-    --color-question-measuring-foreground: #ffffff;
-    --color-question-tentacles: #8b5db3;
-    --color-question-tentacles-foreground: #ffffff;
+    --color-question-radar: var(--q-radar);
+    --color-question-radar-foreground: var(--q-radar-foreground);
+    --color-question-thermometer: var(--q-thermometer);
+    --color-question-thermometer-foreground: var(--q-thermometer-foreground);
+    --color-question-matching: var(--q-matching);
+    --color-question-matching-foreground: var(--q-matching-foreground);
+    --color-question-measuring: var(--q-measuring);
+    --color-question-measuring-foreground: var(--q-measuring-foreground);
+    --color-question-tentacles: var(--q-tentacles);
+    --color-question-tentacles-foreground: var(--q-tentacles-foreground);
 
     --color-background: hsl(var(--background));
     --color-foreground: hsl(var(--foreground));
@@ -65,8 +64,8 @@
     --color-sidebar-border: hsl(var(--sidebar-border));
     --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-    --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
+    --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -136,30 +135,34 @@ path.elimination-layer {
 }
 
 @layer base {
-    /* Look A ("Signal"): navy + signal yellow. Bright is the default; .dark on <html> switches. */
+    /*
+     * Look D ("Home game"): coral red, charcoal, warm off-white, after the
+     * Hide + Seek home game. Bright is the default; .dark on <html> switches.
+     * Every text/background pair is at least 4.5:1, borders of inputs 3:1.
+     */
     :root,
     .light {
-        --background: 216 29% 97%;
-        --foreground: 210 41% 11%;
+        --background: 60 8% 95%;
+        --foreground: 218 20% 18%;
         --card: 0 0% 100%;
-        --card-foreground: 210 41% 11%;
+        --card-foreground: 218 20% 18%;
         --popover: 0 0% 100%;
-        --popover-foreground: 210 41% 11%;
-        --primary: 43 100% 59%;
-        --primary-foreground: 210 41% 11%;
-        --secondary: 210 29% 92%;
-        --secondary-foreground: 210 41% 11%;
-        --muted: 210 29% 93%;
-        --muted-foreground: 210 19% 38%;
-        --accent: 210 29% 92%;
-        --accent-foreground: 210 41% 11%;
-        --destructive: 358 70% 51%;
+        --popover-foreground: 218 20% 18%;
+        --primary: 358 70% 51%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 60 9% 89%;
+        --secondary-foreground: 218 20% 18%;
+        --muted: 60 10% 92%;
+        --muted-foreground: 216 10% 39%;
+        --accent: 60 9% 89%;
+        --accent-foreground: 218 20% 18%;
+        --destructive: 4 76% 40%;
         --destructive-foreground: 0 0% 100%;
-        --border: 210 26% 86%;
-        --input: 210 26% 86%;
-        --ring: 210 41% 11%;
-        --link: 218 76% 47%;
-        --warning: 26 90% 37%;
+        --border: 60 7% 83%;
+        --input: 216 6% 53%;
+        --ring: 358 70% 51%;
+        --link: 4 76% 40%;
+        --warning: 25 93% 33%;
         --chart-1: 12 76% 61%;
         --chart-2: 173 58% 39%;
         --chart-3: 197 37% 24%;
@@ -167,56 +170,69 @@ path.elimination-layer {
         --chart-5: 27 87% 67%;
         --radius: 0.5rem;
         --sidebar-background: 0 0% 100%;
-        --sidebar-foreground: 210 41% 11%;
-        --sidebar-primary: 43 100% 59%;
-        --sidebar-primary-foreground: 210 41% 11%;
-        --sidebar-accent: 210 31% 95%;
-        --sidebar-accent-foreground: 210 41% 11%;
-        --sidebar-border: 210 26% 86%;
-        --sidebar-ring: 210 41% 11%;
+        --sidebar-foreground: 218 20% 18%;
+        --sidebar-primary: 358 70% 51%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 60 14% 96%;
+        --sidebar-accent-foreground: 218 20% 18%;
+        --sidebar-border: 60 7% 83%;
+        --sidebar-ring: 358 70% 51%;
+        /* Question categories (home game question menu) */
+        --q-radar: #f07f28;
+        --q-radar-foreground: #252c38;
+        --q-thermometer: #f5bd2a;
+        --q-thermometer-foreground: #252c38;
+        --q-matching: #252c38;
+        --q-matching-foreground: #ffffff;
+        --q-measuring: #2e7f3e;
+        --q-measuring-foreground: #ffffff;
+        --q-tentacles: #8b5db3;
+        --q-tentacles-foreground: #ffffff;
         /* Map elimination overlay */
-        --map-eliminated: #101b26;
-        --map-eliminated-opacity: 0.45;
-        --map-zone: #d99a00;
+        --map-eliminated: #252c38;
+        --map-eliminated-opacity: 0.55;
+        --map-zone: #d92b31;
     }
     .dark {
-        --background: 210 41% 11%;
-        --foreground: 210 30% 96%;
-        --card: 211 40% 14%;
-        --card-foreground: 210 30% 96%;
-        --popover: 211 40% 14%;
-        --popover-foreground: 210 30% 96%;
-        --primary: 43 100% 59%;
-        --primary-foreground: 210 41% 11%;
-        --secondary: 213 37% 21%;
-        --secondary-foreground: 210 30% 96%;
-        --muted: 211 37% 17%;
-        --muted-foreground: 211 25% 70%;
-        --accent: 213 37% 21%;
-        --accent-foreground: 210 30% 96%;
-        --destructive: 358 75% 59%;
+        --background: 216 18% 11%;
+        --foreground: 60 8% 95%;
+        --card: 216 18% 16%;
+        --card-foreground: 60 8% 95%;
+        --popover: 216 18% 16%;
+        --popover-foreground: 60 8% 95%;
+        --primary: 358 70% 51%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 217 16% 22%;
+        --secondary-foreground: 60 8% 95%;
+        --muted: 215 17% 19%;
+        --muted-foreground: 215 12% 72%;
+        --accent: 217 16% 22%;
+        --accent-foreground: 60 8% 95%;
+        --destructive: 0 60% 50%;
         --destructive-foreground: 0 0% 100%;
-        --border: 211 33% 25%;
-        --input: 211 33% 25%;
-        --ring: 43 100% 59%;
-        --link: 43 100% 59%;
+        --border: 216 15% 27%;
+        --input: 215 9% 49%;
+        --ring: 358 100% 71%;
+        --link: 358 100% 78%;
         --warning: 32 100% 68%;
         --chart-1: 220 70% 50%;
         --chart-2: 160 60% 45%;
         --chart-3: 30 80% 55%;
         --chart-4: 280 65% 60%;
         --chart-5: 340 75% 55%;
-        --sidebar-background: 210 41% 13%;
-        --sidebar-foreground: 210 30% 96%;
-        --sidebar-primary: 43 100% 59%;
-        --sidebar-primary-foreground: 210 41% 11%;
-        --sidebar-accent: 211 37% 17%;
-        --sidebar-accent-foreground: 210 30% 96%;
-        --sidebar-border: 213 37% 21%;
-        --sidebar-ring: 43 100% 59%;
-        --map-eliminated: #0a121a;
+        --sidebar-background: 216 18% 16%;
+        --sidebar-foreground: 60 8% 95%;
+        --sidebar-primary: 358 70% 51%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 215 17% 19%;
+        --sidebar-accent-foreground: 60 8% 95%;
+        --sidebar-border: 216 15% 27%;
+        --sidebar-ring: 358 100% 71%;
+        /* Charcoal would vanish on dark cards: a lighter slate keeps 3:1 */
+        --q-matching: #667085;
+        --map-eliminated: #0b0e12;
         --map-eliminated-opacity: 0.6;
-        --map-zone: #ffc530;
+        --map-zone: #ff6b70;
     }
 }
 
@@ -256,7 +272,7 @@ main.fullscreen div.leaflet-control-easyPrint {
     h1,
     h2,
     h3 {
-        @apply font-display;
+        @apply font-display font-extrabold;
     }
 }
 
@@ -276,20 +292,20 @@ main.fullscreen div.leaflet-control-easyPrint {
 @keyframes tutorialPulse {
     0%,
     100% {
-        border-color: rgba(255, 197, 48, 0.8);
+        border-color: rgba(217, 43, 49, 0.8);
         box-shadow:
-            0 0 0 4px rgba(255, 197, 48, 0.8),
-            0 0 0 8px rgba(255, 197, 48, 0.4),
+            0 0 0 4px rgba(217, 43, 49, 0.8),
+            0 0 0 8px rgba(217, 43, 49, 0.4),
             0 0 0 9999px rgba(0, 0, 0, 0.6),
-            0 0 20px rgba(255, 197, 48, 0.6);
+            0 0 20px rgba(217, 43, 49, 0.6);
     }
     50% {
-        border-color: rgba(255, 197, 48, 1);
+        border-color: rgba(217, 43, 49, 1);
         box-shadow:
-            0 0 0 6px rgba(255, 197, 48, 1),
-            0 0 0 12px rgba(255, 197, 48, 0.6),
+            0 0 0 6px rgba(217, 43, 49, 1),
+            0 0 0 12px rgba(217, 43, 49, 0.6),
             0 0 0 9999px rgba(0, 0, 0, 0.6),
-            0 0 40px rgba(255, 197, 48, 0.8);
+            0 0 40px rgba(217, 43, 49, 0.8);
     }
 }
 

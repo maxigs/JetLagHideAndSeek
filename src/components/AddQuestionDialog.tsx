@@ -175,7 +175,7 @@ export const AddQuestionDialog = ({
                         {t.questions.addDialog.addTentacles}
                     </SidebarMenuButton>
                     <SidebarMenuButton
-                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-matching text-question-matching-foreground hover:bg-question-matching hover:text-question-matching-foreground dark:ring-1 dark:ring-white/40"
+                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-matching text-question-matching-foreground hover:bg-question-matching hover:text-question-matching-foreground"
                         onClick={() => {
                             if (runAddMatching()) setOpen(false);
                         }}
