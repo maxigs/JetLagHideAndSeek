@@ -82,7 +82,7 @@ const TentacleMarker = ({
             <DialogContent>
                 <div className="flex flex-col gap-2">
                     <Input
-                        className="text-center text-2xl! font-bold font-poppins mt-3"
+                        className="text-center text-2xl! font-bold font-display mt-3"
                         value={point.properties?.name}
                         onChange={(e) => {
                             point.properties.name = e.target.value;
@@ -108,7 +108,7 @@ const TentacleMarker = ({
                         {!$autoSave && (
                             <SidebarMenuItem>
                                 <SidebarMenuButton
-                                    className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
+                                    className="bg-primary text-primary-foreground p-2 rounded-md font-semibold font-display transition-shadow duration-500 mt-2"
                                     onClick={save}
                                 >
                                     {t.common.save}
@@ -167,7 +167,7 @@ const MatchingPointMarker = ({
                         {!$autoSave && (
                             <SidebarMenuItem>
                                 <SidebarMenuButton
-                                    className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
+                                    className="bg-primary text-primary-foreground p-2 rounded-md font-semibold font-display transition-shadow duration-500 mt-2"
                                     onClick={save}
                                 >
                                     {t.common.save}
@@ -226,7 +226,7 @@ const MeasuringPointMarker = ({
                         {!$autoSave && (
                             <SidebarMenuItem>
                                 <SidebarMenuButton
-                                    className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
+                                    className="bg-primary text-primary-foreground p-2 rounded-md font-semibold font-display transition-shadow duration-500 mt-2"
                                     onClick={save}
                                 >
                                     {t.common.save}

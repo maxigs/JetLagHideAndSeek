@@ -6,7 +6,22 @@
 
 /* Design tokens: the colours point at the light/dark variables below */
 @theme inline {
-    --color-jetlag: #1f2f3f;
+    --color-jetlag: #101b26;
+    --color-link: hsl(var(--link));
+    --color-warning: hsl(var(--warning));
+
+    /* Question categories, as in the home game's question menu */
+    --color-question-radar: #e06a12;
+    --color-question-radar-foreground: #101b26;
+    --color-question-thermometer: #f5bd2a;
+    --color-question-thermometer-foreground: #101b26;
+    --color-question-matching: #252c38;
+    --color-question-matching-foreground: #ffffff;
+    --color-question-measuring: #2e7f3e;
+    --color-question-measuring-foreground: #ffffff;
+    --color-question-tentacles: #8b5db3;
+    --color-question-tentacles-foreground: #ffffff;
+
     --color-background: hsl(var(--background));
     --color-foreground: hsl(var(--foreground));
 
@@ -50,8 +65,8 @@
     --color-sidebar-border: hsl(var(--sidebar-border));
     --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-    --font-poppins: "Poppins";
-    --font-oxygen: "Oxygen";
+    --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -84,6 +99,127 @@ div.leaflet-control-attribution.leaflet-control {
     z-index: 751;
 }
 
+/* Area ruled out by the questions (Map.tsx), plus the outline of what is left */
+path.elimination-layer {
+    fill: var(--map-eliminated);
+    fill-opacity: var(--map-eliminated-opacity);
+    stroke: var(--map-zone);
+    stroke-width: 3;
+    stroke-opacity: 1;
+    stroke-dasharray: 8 5;
+}
+
+/* Leaflet's own controls and popups follow the colour mode */
+.leaflet-bar a,
+.leaflet-bar a:hover,
+.leaflet-control-layers,
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip,
+.leaflet-contextmenu {
+    background-color: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border-color: hsl(var(--border));
+}
+.leaflet-bar a:hover,
+.leaflet-contextmenu-item:hover {
+    background-color: hsl(var(--accent)) !important;
+}
+.leaflet-contextmenu-item {
+    color: hsl(var(--card-foreground)) !important;
+}
+.dark .leaflet-control-attribution {
+    background-color: hsl(var(--background) / 0.8) !important;
+    color: hsl(var(--muted-foreground));
+}
+.dark .leaflet-control-attribution a {
+    color: hsl(var(--link));
+}
+
+@layer base {
+    /* Look A ("Signal"): navy + signal yellow. Bright is the default; .dark on <html> switches. */
+    :root,
+    .light {
+        --background: 216 29% 97%;
+        --foreground: 210 41% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 210 41% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 210 41% 11%;
+        --primary: 43 100% 59%;
+        --primary-foreground: 210 41% 11%;
+        --secondary: 210 29% 92%;
+        --secondary-foreground: 210 41% 11%;
+        --muted: 210 29% 93%;
+        --muted-foreground: 210 19% 38%;
+        --accent: 210 29% 92%;
+        --accent-foreground: 210 41% 11%;
+        --destructive: 358 70% 51%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 210 26% 86%;
+        --input: 210 26% 86%;
+        --ring: 210 41% 11%;
+        --link: 218 76% 47%;
+        --warning: 26 90% 37%;
+        --chart-1: 12 76% 61%;
+        --chart-2: 173 58% 39%;
+        --chart-3: 197 37% 24%;
+        --chart-4: 43 74% 66%;
+        --chart-5: 27 87% 67%;
+        --radius: 0.5rem;
+        --sidebar-background: 0 0% 100%;
+        --sidebar-foreground: 210 41% 11%;
+        --sidebar-primary: 43 100% 59%;
+        --sidebar-primary-foreground: 210 41% 11%;
+        --sidebar-accent: 210 31% 95%;
+        --sidebar-accent-foreground: 210 41% 11%;
+        --sidebar-border: 210 26% 86%;
+        --sidebar-ring: 210 41% 11%;
+        /* Map elimination overlay */
+        --map-eliminated: #101b26;
+        --map-eliminated-opacity: 0.45;
+        --map-zone: #d99a00;
+    }
+    .dark {
+        --background: 210 41% 11%;
+        --foreground: 210 30% 96%;
+        --card: 211 40% 14%;
+        --card-foreground: 210 30% 96%;
+        --popover: 211 40% 14%;
+        --popover-foreground: 210 30% 96%;
+        --primary: 43 100% 59%;
+        --primary-foreground: 210 41% 11%;
+        --secondary: 213 37% 21%;
+        --secondary-foreground: 210 30% 96%;
+        --muted: 211 37% 17%;
+        --muted-foreground: 211 25% 70%;
+        --accent: 213 37% 21%;
+        --accent-foreground: 210 30% 96%;
+        --destructive: 358 75% 59%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 211 33% 25%;
+        --input: 211 33% 25%;
+        --ring: 43 100% 59%;
+        --link: 43 100% 59%;
+        --warning: 32 100% 68%;
+        --chart-1: 220 70% 50%;
+        --chart-2: 160 60% 45%;
+        --chart-3: 30 80% 55%;
+        --chart-4: 280 65% 60%;
+        --chart-5: 340 75% 55%;
+        --sidebar-background: 210 41% 13%;
+        --sidebar-foreground: 210 30% 96%;
+        --sidebar-primary: 43 100% 59%;
+        --sidebar-primary-foreground: 210 41% 11%;
+        --sidebar-accent: 211 37% 17%;
+        --sidebar-accent-foreground: 210 30% 96%;
+        --sidebar-border: 213 37% 21%;
+        --sidebar-ring: 43 100% 59%;
+        --map-eliminated: #0a121a;
+        --map-eliminated-opacity: 0.6;
+        --map-zone: #ffc530;
+    }
+}
+
 /* Leaflet controls below the place picker (unlayered, see above) */
 main:not(.fullscreen)
     .leaflet-control-container
@@ -107,83 +243,7 @@ main.fullscreen div.leaflet-control-easyPrint {
 }
 
 .selected-card-background-temporary {
-    @apply bg-slate-500;
-}
-
-@layer base {
-    html {
-        @apply text-slate-50;
-    }
-    :root,
-    .light {
-        --background: 0 0% 100%;
-        --foreground: 222.2 84% 4.9%;
-        --card: 0 0% 100%;
-        --card-foreground: 222.2 84% 4.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 84% 4.9%;
-        --primary: 222.2 47.4% 11.2%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 210 40% 96.1%;
-        --secondary-foreground: 222.2 47.4% 11.2%;
-        --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
-        --accent: 210 40% 96.1%;
-        --accent-foreground: 222.2 47.4% 11.2%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
-        --ring: 222.2 84% 4.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
-        --sidebar-background: 0 0% 98%;
-        --sidebar-foreground: 240 5.3% 26.1%;
-        --sidebar-primary: 240 5.9% 10%;
-        --sidebar-primary-foreground: 0 0% 98%;
-        --sidebar-accent: 240 4.8% 95.9%;
-        --sidebar-accent-foreground: 240 5.9% 10%;
-        --sidebar-border: 220 13% 91%;
-        --sidebar-ring: 217.2 91.2% 59.8%;
-    }
-    .dark {
-        --background: 222.2 84% 4.9%;
-        --foreground: 210 40% 98%;
-        --card: 222.2 84% 4.9%;
-        --card-foreground: 210 40% 98%;
-        --popover: 222.2 84% 4.9%;
-        --popover-foreground: 210 40% 98%;
-        --primary: 210 40% 98%;
-        --primary-foreground: 222.2 47.4% 11.2%;
-        --secondary: 217.2 32.6% 17.5%;
-        --secondary-foreground: 210 40% 98%;
-        --muted: 217.2 32.6% 17.5%;
-        --muted-foreground: 215 20.2% 65.1%;
-        --accent: 217.2 32.6% 17.5%;
-        --accent-foreground: 210 40% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 210 40% 98%;
-        --border: 217.2 32.6% 17.5%;
-        --input: 217.2 32.6% 17.5%;
-        --ring: 212.7 26.8% 83.9%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
-        --sidebar-background: 240 5.9% 10%;
-        --sidebar-foreground: 240 4.8% 95.9%;
-        --sidebar-primary: 224.3 76.3% 48%;
-        --sidebar-primary-foreground: 0 0% 100%;
-        --sidebar-accent: 240 3.7% 15.9%;
-        --sidebar-accent-foreground: 240 4.8% 95.9%;
-        --sidebar-border: 240 3.7% 15.9%;
-        --sidebar-ring: 217.2 91.2% 59.8%;
-    }
+    @apply bg-secondary;
 }
 
 @layer base {
@@ -191,7 +251,12 @@ main.fullscreen div.leaflet-control-easyPrint {
         @apply border-border;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground font-sans;
+    }
+    h1,
+    h2,
+    h3 {
+        @apply font-display;
     }
 }
 
@@ -211,20 +276,20 @@ main.fullscreen div.leaflet-control-easyPrint {
 @keyframes tutorialPulse {
     0%,
     100% {
-        border-color: rgba(59, 130, 246, 0.8);
+        border-color: rgba(255, 197, 48, 0.8);
         box-shadow:
-            0 0 0 4px rgba(59, 130, 246, 0.8),
-            0 0 0 8px rgba(59, 130, 246, 0.4),
+            0 0 0 4px rgba(255, 197, 48, 0.8),
+            0 0 0 8px rgba(255, 197, 48, 0.4),
             0 0 0 9999px rgba(0, 0, 0, 0.6),
-            0 0 20px rgba(59, 130, 246, 0.6);
+            0 0 20px rgba(255, 197, 48, 0.6);
     }
     50% {
-        border-color: rgba(59, 130, 246, 1);
+        border-color: rgba(255, 197, 48, 1);
         box-shadow:
-            0 0 0 6px rgba(59, 130, 246, 1),
-            0 0 0 12px rgba(59, 130, 246, 0.6),
+            0 0 0 6px rgba(255, 197, 48, 1),
+            0 0 0 12px rgba(255, 197, 48, 0.6),
             0 0 0 9999px rgba(0, 0, 0, 0.6),
-            0 0 40px rgba(59, 130, 246, 0.8);
+            0 0 40px rgba(255, 197, 48, 0.8);
     }
 }
 

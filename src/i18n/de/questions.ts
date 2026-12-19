@@ -9,7 +9,7 @@ const questions: Messages["questions"] = {
     addDialog: {
         title: "Frage hinzufügen",
         description: "Wähle aus, welche Art von Frage du hinzufügen möchtest.",
-        addRadius: "Radius hinzufügen",
+        addRadius: "Radar hinzufügen",
         addThermometer: "Thermometer hinzufügen",
         addTentacles: "Tentakel hinzufügen",
         addMatching: "Abgleich hinzufügen",
@@ -35,7 +35,7 @@ const questions: Messages["questions"] = {
         deleteQuestion: "Frage löschen",
     },
     titles: {
-        radius: "Radius",
+        radius: "Radar",
         thermometer: "Thermometer",
         tentacles: "Tentakel",
         matching: "Abgleich",

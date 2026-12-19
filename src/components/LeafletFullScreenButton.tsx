@@ -6,7 +6,7 @@ export const LeafletFullScreenButton = () => {
 
     return (
         <a
-            className="leaflet-full-screen-specific-name bg-white hover:bg-[#f4f4f4] w-[30px] h-[30px] rounded-sm leading-[30px] text-[22px] flex items-center justify-center border-2 border-black border-opacity-30 cursor-pointer"
+            className="leaflet-full-screen-specific-name bg-card hover:bg-accent text-foreground w-[30px] h-[30px] rounded-sm leading-[30px] text-[22px] flex items-center justify-center border-2 border-border cursor-pointer"
             onClick={() => {
                 const dialogContainer: HTMLDivElement | null =
                     document.querySelector(
@@ -25,9 +25,9 @@ export const LeafletFullScreenButton = () => {
             }}
         >
             {isFullScreen ? (
-                <AiOutlineFullscreenExit className="w-6 h-6 text-black" />
+                <AiOutlineFullscreenExit className="w-6 h-6" />
             ) : (
-                <AiOutlineFullscreen className="w-6 h-6 text-black" />
+                <AiOutlineFullscreen className="w-6 h-6" />
             )}
         </a>
     );

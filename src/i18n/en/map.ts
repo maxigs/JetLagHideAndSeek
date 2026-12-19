@@ -13,7 +13,7 @@ const map = {
     },
     map: {
         contextMenu: {
-            addRadius: "Add Radius",
+            addRadius: "Add Radar",
             addThermometer: "Add Thermometer",
             addTentacles: "Add Tentacles",
             addMatching: "Add Matching",

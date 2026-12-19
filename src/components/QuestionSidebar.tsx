@@ -39,7 +39,7 @@ export const QuestionSidebar = () => {
     return (
         <Sidebar>
             <div className="flex items-center justify-between">
-                <h2 className="ml-4 mt-4 font-poppins text-2xl">
+                <h2 className="ml-4 mt-4 font-display text-2xl">
                     {t.questions.sidebar.title}
                 </h2>
                 <SidebarCloseIcon
@@ -113,7 +113,7 @@ export const QuestionSidebar = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                <SidebarMenuButton className="bg-emerald-600 transition-colors">
+                                <SidebarMenuButton className="bg-secondary text-secondary-foreground transition-colors">
                                     {t.questions.sidebar.starOnGithub}
                                 </SidebarMenuButton>
                             </a>
@@ -121,7 +121,7 @@ export const QuestionSidebar = () => {
                         {!$autoSave && (
                             <SidebarMenuItem>
                                 <SidebarMenuButton
-                                    className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500"
+                                    className="bg-primary text-primary-foreground p-2 rounded-md font-semibold font-display transition-shadow duration-500"
                                     onClick={save}
                                     disabled={$isLoading}
                                 >

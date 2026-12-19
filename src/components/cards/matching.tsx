@@ -101,7 +101,7 @@ export const MatchingQuestionComponent = ({
                         />
                     </SidebarMenuItem>
                     {data.type === "letter-zone" && (
-                        <span className="px-2 text-center text-orange-500">
+                        <span className="px-2 text-center text-warning">
                             {t.questions.matching.letterZoneWarning}
                         </span>
                     )}
@@ -110,7 +110,7 @@ export const MatchingQuestionComponent = ({
             break;
         case "same-train-line":
             questionSpecific = (
-                <span className="px-2 text-center text-orange-500">
+                <span className="px-2 text-center text-warning">
                     {t.questions.matching.trainLineWarning}
                 </span>
             );
@@ -127,7 +127,7 @@ export const MatchingQuestionComponent = ({
         case "consulate":
         case "park":
             questionSpecific = (
-                <span className="px-2 text-center text-orange-500">
+                <span className="px-2 text-center text-warning">
                     {t.questions.onlyOnHidingZoneClick}
                 </span>
             );
@@ -137,7 +137,7 @@ export const MatchingQuestionComponent = ({
             if (data.drag) {
                 questionSpecific = (
                     <>
-                        <p className="px-2 mb-1 text-center text-orange-500">
+                        <p className="px-2 mb-1 text-center text-warning">
                             {t.questions.matching.modifyCustom(
                                 data.type === "custom-zone",
                             )}

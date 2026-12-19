@@ -624,8 +624,8 @@ export const TutorialDialog = () => {
                                     key={step.title}
                                     className={`h-2 rounded-full flex-1 ${
                                         index <= $tutorialStep
-                                            ? "bg-blue-500"
-                                            : "bg-gray-300"
+                                            ? "bg-primary"
+                                            : "bg-muted-foreground/40"
                                     }`}
                                 />
                             ))}

@@ -1,4 +1,5 @@
 import { useStore } from "@nanostores/react";
+import { MoonIcon, SunIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
@@ -41,6 +42,7 @@ import {
     saveToFile,
     shareHidingZone,
 } from "@/lib/game-file";
+import { setTheme, theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { OVERPASS_HOSTS } from "@/maps/api/constants";
 
@@ -56,11 +58,13 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "./ui/sidebar-l";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { UnitSelect } from "./UnitSelect";
 
 export const OptionDrawers = ({ className }: { className?: string }) => {
     useStore(triggerLocalRefresh);
     const t = useT();
+    const $theme = useStore(theme);
     const $language = useLanguage();
     const $defaultCustomQuestions = useStore(defaultCustomQuestions);
     const $allowGooglePlusCodes = useStore(allowGooglePlusCodes);
@@ -161,7 +165,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                 <DrawerContent>
                     <div className="flex flex-col items-center gap-4 mb-4">
                         <DrawerHeader>
-                            <DrawerTitle className="text-4xl font-semibold font-poppins">
+                            <DrawerTitle className="text-4xl font-semibold font-display">
                                 {t.options.optionDrawers.options}
                             </DrawerTitle>
                         </DrawerHeader>
@@ -173,7 +177,36 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 value={$language}
                                 onValueChange={(v) => language.set(v)}
                             />
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Label>{t.common.colorMode}</Label>
+                            <ToggleGroup
+                                type="single"
+                                variant="outline"
+                                value={$theme}
+                                onValueChange={(v) => {
+                                    if (v === "light" || v === "dark") {
+                                        setTheme(v);
+                                    }
+                                }}
+                                className="gap-2"
+                            >
+                                <ToggleGroupItem
+                                    value="light"
+                                    aria-label={t.common.bright}
+                                    className="gap-2 px-4 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                                >
+                                    <SunIcon className="size-4" />
+                                    {t.common.bright}
+                                </ToggleGroupItem>
+                                <ToggleGroupItem
+                                    value="dark"
+                                    aria-label={t.common.dark}
+                                    className="gap-2 px-4 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                                >
+                                    <MoonIcon className="size-4" />
+                                    {t.common.dark}
+                                </ToggleGroupItem>
+                            </ToggleGroup>
+                            <Separator className="bg-border w-[280px]" />
                             <div className="flex flex-row max-[330px]:flex-col gap-4">
                                 <Button
                                     onClick={() => {
@@ -211,13 +244,13 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     {t.options.optionDrawers.pasteHidingZone}
                                 </Button>
                             </div>
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Separator className="bg-border w-[280px]" />
                             <Label>{t.options.optionDrawers.defaultUnit}</Label>
                             <UnitSelect
                                 unit={$defaultUnit}
                                 onChange={defaultUnit.set}
                             />
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Separator className="bg-border w-[280px]" />
                             <Label>
                                 {
                                     t.options.optionDrawers
@@ -242,7 +275,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     customInitPreference.set(v as any)
                                 }
                             />
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Separator className="bg-border w-[280px]" />
                             <Label>
                                 {t.options.optionDrawers.baseMapStyle}
                             </Label>
@@ -281,7 +314,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                             .thunderforestApiKeyPlaceholder
                                     }
                                 />
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                     {
                                         t.options.optionDrawers
                                             .thunderforestHelpBefore
@@ -290,7 +323,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                         href="https://manage.thunderforest.com/users/sign_up?price=hobby-project-usd"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-blue-500 cursor-pointer"
+                                        className="text-link underline cursor-pointer"
                                     >
                                         {
                                             t.options.optionDrawers
@@ -303,7 +336,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     }
                                 </p>
                             </div>
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Separator className="bg-border w-[280px]" />
                             <Label>
                                 {t.options.optionDrawers.overpassApiHost}
                             </Label>
@@ -345,14 +378,14 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     />
                                 </div>
                             )}
-                            <p className="text-xs text-gray-500 text-center">
+                            <p className="text-xs text-muted-foreground text-center">
                                 {$overpassHost === "custom"
                                     ? t.options.optionDrawers
                                           .overpassCustomFallbackNote
                                     : t.options.optionDrawers
                                           .overpassFallbackNote}
                             </p>
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Separator className="bg-border w-[280px]" />
                             <Label>
                                 {t.options.optionDrawers.permanentMapOverlay}
                             </Label>
@@ -388,9 +421,9 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     {t.options.optionDrawers.pasteGeoJSON}
                                 </Button>
                             </div>
-                            <Separator className="bg-slate-300 w-[280px]" />
+                            <Separator className="bg-border w-[280px]" />
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {
                                         t.options.optionDrawers
                                             .animateMapMovements
@@ -406,7 +439,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {t.options.optionDrawers.enablePlanningMode}
                                 </label>
                                 <Checkbox
@@ -434,7 +467,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {t.options.optionDrawers.autoSave}
                                 </label>
                                 <Checkbox
@@ -445,7 +478,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {t.options.optionDrawers.autoZoom}
                                 </label>
                                 <Checkbox
@@ -456,7 +489,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {t.options.optionDrawers.followMe}
                                 </label>
                                 <Checkbox
@@ -467,7 +500,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {
                                         t.options.optionDrawers
                                             .defaultToCustomQuestions
@@ -483,7 +516,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {
                                         t.options.optionDrawers
                                             .allowGooglePlusCodes
@@ -499,7 +532,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
+                                <label className="text-2xl font-semibold font-display">
                                     {t.options.optionDrawers.hiderMode}
                                 </label>
                                 <Checkbox
@@ -559,7 +592,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     {!autoSave && (
                                         <SidebarMenuItem>
                                             <SidebarMenuButton
-                                                className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
+                                                className="bg-primary text-primary-foreground p-2 rounded-md font-semibold font-display transition-shadow duration-500 mt-2"
                                                 onClick={save}
                                             >
                                                 {t.common.save}

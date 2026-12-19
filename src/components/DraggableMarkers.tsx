@@ -85,10 +85,10 @@ const ColoredMarker = ({
                     },
                 }}
             />
-            <DialogContent className="bg-[hsl(var(--sidebar-background))]! text-white!">
+            <DialogContent className="bg-[hsl(var(--sidebar-background))]! text-sidebar-foreground!">
                 {questionKey === -1 && $hiderMode !== false && (
                     <>
-                        <h2 className="text-center text-2xl font-bold font-poppins">
+                        <h2 className="text-center text-2xl font-bold font-display">
                             {sub}
                         </h2>
                         <SidebarMenu>
@@ -168,7 +168,7 @@ const ColoredMarker = ({
                             hiderMode.set(false);
                         }}
                         variant="destructive"
-                        className="font-semibold font-poppins"
+                        className="font-semibold font-display"
                     >
                         {t.map.draggableMarkers.disable}
                     </Button>
@@ -176,7 +176,7 @@ const ColoredMarker = ({
                 {!$autoSave && (
                     <button
                         onClick={save}
-                        className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500"
+                        className="bg-primary text-primary-foreground p-2 rounded-md font-semibold font-display transition-shadow duration-500"
                     >
                         {t.common.save}
                     </button>

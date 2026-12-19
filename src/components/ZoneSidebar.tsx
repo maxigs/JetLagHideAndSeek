@@ -528,7 +528,7 @@ export const ZoneSidebar = () => {
     return (
         <Sidebar side="right">
             <div className="flex items-center justify-between">
-                <h2 className="ml-4 mt-4 font-poppins text-2xl">{tz.title}</h2>
+                <h2 className="ml-4 mt-4 font-display text-2xl">{tz.title}</h2>
                 <SidebarCloseIcon
                     className="mr-2 visible md:hidden scale-x-[-1]"
                     onClick={() => {
@@ -542,7 +542,7 @@ export const ZoneSidebar = () => {
                     <SidebarGroupContent>
                         <SidebarMenu>
                             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
-                                <Label className="font-semibold font-poppins">
+                                <Label className="font-semibold font-display">
                                     {tz.displayHidingZones}
                                 </Label>
                                 <Checkbox
@@ -555,14 +555,14 @@ export const ZoneSidebar = () => {
                             <SidebarMenuItem
                                 className={cn(
                                     MENU_ITEM_CLASSNAME,
-                                    "text-orange-500",
+                                    "text-warning",
                                 )}
                             >
                                 {tz.performanceWarning}
                             </SidebarMenuItem>
                             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                                 <div className="flex flex-row items-center justify-between w-full">
-                                    <Label className="font-semibold font-poppins">
+                                    <Label className="font-semibold font-display">
                                         {tz.useCustomStationList}
                                     </Label>
                                     <Checkbox
@@ -576,7 +576,7 @@ export const ZoneSidebar = () => {
                             </SidebarMenuItem>
                             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                                 <div className="flex flex-row items-center justify-between w-full">
-                                    <Label className="font-semibold font-poppins">
+                                    <Label className="font-semibold font-display">
                                         {tz.mergeDuplicatedStations}
                                     </Label>
                                     <Checkbox
@@ -594,7 +594,7 @@ export const ZoneSidebar = () => {
                                         className={MENU_ITEM_CLASSNAME}
                                     >
                                         <div className="flex flex-col gap-2 w-full">
-                                            <Label className="font-semibold font-poppins leading-5">
+                                            <Label className="font-semibold font-display leading-5">
                                                 {tz.importFromUrlLabel}
                                             </Label>
                                             <div className="flex gap-2">
@@ -609,7 +609,7 @@ export const ZoneSidebar = () => {
                                                     disabled={$isLoading}
                                                 />
                                                 <button
-                                                    className="bg-blue-600 text-white px-3 rounded-md"
+                                                    className="bg-primary text-primary-foreground px-3 rounded-md"
                                                     disabled={$isLoading}
                                                     onClick={async () => {
                                                         if (!importUrl) return;
@@ -761,7 +761,7 @@ export const ZoneSidebar = () => {
                                                 />
                                             </div>
                                             <div className="flex flex-row items-center justify-between w-full">
-                                                <Label className="font-semibold font-poppins">
+                                                <Label className="font-semibold font-display">
                                                     {tz.includeDefaultStations}
                                                 </Label>
                                                 <Checkbox
@@ -777,7 +777,7 @@ export const ZoneSidebar = () => {
                                                 />
                                             </div>
                                             {$customStations.length > 0 && (
-                                                <div className="text-sm text-gray-300">
+                                                <div className="text-sm text-muted-foreground">
                                                     {tz.customStationsImported(
                                                         $customStations.length,
                                                     )}
@@ -879,7 +879,7 @@ export const ZoneSidebar = () => {
                                 />
                             </SidebarMenuItem>
                             <SidebarMenuItem>
-                                <Label className="font-semibold font-poppins ml-2">
+                                <Label className="font-semibold font-display ml-2">
                                     {tz.hidingZoneRadius}
                                 </Label>
                                 <div
@@ -990,7 +990,7 @@ export const ZoneSidebar = () => {
                                                 href={href}
                                                 target="_blank"
                                                 rel="noreferrer"
-                                                className="text-blue-500"
+                                                className="text-link underline"
                                             >
                                                 {displayName}
                                             </a>
@@ -1130,7 +1130,7 @@ export const ZoneSidebar = () => {
                                                                     .id,
                                                             );
                                                         }}
-                                                        className="bg-slate-600 p-0.5 rounded-md"
+                                                        className="bg-secondary p-0.5 rounded-md"
                                                         disabled={$isLoading}
                                                     >
                                                         {tz.view}

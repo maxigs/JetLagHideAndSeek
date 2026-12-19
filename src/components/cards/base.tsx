@@ -34,6 +34,24 @@ import { useT } from "@/i18n";
 import { isLoading, questions } from "@/lib/context";
 import { cn } from "@/lib/utils";
 
+/** Category colours from the home game's question menu (see tailwind.config.mjs). */
+const CATEGORY_BADGE: Record<string, string> = {
+    radius: "bg-question-radar text-question-radar-foreground",
+    thermometer: "bg-question-thermometer text-question-thermometer-foreground",
+    matching:
+        "bg-question-matching text-question-matching-foreground dark:ring-1 dark:ring-white/40",
+    measuring: "bg-question-measuring text-question-measuring-foreground",
+    tentacles: "bg-question-tentacles text-question-tentacles-foreground",
+};
+
+const CATEGORY_BORDER: Record<string, string> = {
+    radius: "border-question-radar",
+    thermometer: "border-question-thermometer",
+    matching: "border-question-matching dark:border-white/40",
+    measuring: "border-question-measuring",
+    tentacles: "border-question-tentacles",
+};
+
 export const QuestionCard = ({
     children,
     questionKey,
@@ -63,6 +81,7 @@ export const QuestionCard = ({
     const $questions = useStore(questions);
     const $isLoading = useStore(isLoading);
     const t = useT();
+    const category = $questions.find((q) => q.key === questionKey)?.id ?? "";
     const copyButtonRef = useRef<HTMLButtonElement>(null);
 
     const toggleCollapse = () => {
@@ -74,12 +93,18 @@ export const QuestionCard = ({
 
     return (
         <>
-            <SidebarGroup className={className}>
+            <SidebarGroup
+                className={cn(
+                    "border-t-4",
+                    CATEGORY_BORDER[category],
+                    className,
+                )}
+            >
                 <div className="relative">
                     <button
                         onClick={toggleCollapse}
                         className={cn(
-                            "absolute top-2 left-2 text-white border rounded-md transition-all duration-500",
+                            "absolute top-2 left-2 text-sidebar-foreground border rounded-md transition-all duration-500",
                             isCollapsed && "-rotate-90",
                         )}
                     >
@@ -89,7 +114,19 @@ export const QuestionCard = ({
                         className="ml-8 mr-8 cursor-pointer"
                         onClick={toggleCollapse}
                     >
-                        {label} {sub && `(${sub})`}
+                        <span
+                            className={cn(
+                                "rounded px-2 py-0.5 font-display text-sm font-bold uppercase tracking-wide",
+                                CATEGORY_BADGE[category],
+                            )}
+                        >
+                            {label}
+                        </span>
+                        {sub && (
+                            <span className="ml-2 text-sidebar-foreground/70">
+                                {sub}
+                            </span>
+                        )}
                     </SidebarGroupLabel>
                     <SidebarGroupContent
                         className={cn(
@@ -177,7 +214,7 @@ export const QuestionCard = ({
                                         {t.questions.card.copyToClipboard}
                                     </Button>
                                     <textarea
-                                        className="w-full h-[300px] bg-slate-900 text-white rounded-md p-2"
+                                        className="w-full h-[300px] bg-muted text-foreground rounded-md p-2"
                                         readOnly
                                         value={JSON.stringify(
                                             $questions.find(

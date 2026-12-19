@@ -17,6 +17,9 @@ const common: Messages["common"] = {
     done: "Fertig",
     loading: "Wird geladen …",
     language: "Sprache",
+    colorMode: "Farbmodus",
+    bright: "Hell",
+    dark: "Dunkel",
     units: {
         miles: "Meilen",
         kilometers: "Kilometer",
