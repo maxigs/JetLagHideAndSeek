@@ -38,8 +38,7 @@ import { cn } from "@/lib/utils";
 const CATEGORY_BADGE: Record<string, string> = {
     radius: "bg-question-radar text-question-radar-foreground",
     thermometer: "bg-question-thermometer text-question-thermometer-foreground",
-    matching:
-        "bg-question-matching text-question-matching-foreground dark:ring-1 dark:ring-white/40",
+    matching: "bg-question-matching text-question-matching-foreground",
     measuring: "bg-question-measuring text-question-measuring-foreground",
     tentacles: "bg-question-tentacles text-question-tentacles-foreground",
 };
@@ -47,7 +46,7 @@ const CATEGORY_BADGE: Record<string, string> = {
 const CATEGORY_BORDER: Record<string, string> = {
     radius: "border-question-radar",
     thermometer: "border-question-thermometer",
-    matching: "border-question-matching dark:border-white/40",
+    matching: "border-question-matching",
     measuring: "border-question-measuring",
     tentacles: "border-question-tentacles",
 };
