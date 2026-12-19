@@ -34,7 +34,7 @@ const tutorial: Messages["tutorial"] = {
                     dieses kostenlose Tool unterstützen möchtest,{" "}
                     <a
                         href="https://github.com/taibeled/JetLagHideAndSeek"
-                        className="text-blue-500 cursor-pointer"
+                        className="text-link underline cursor-pointer"
                         target="_blank"
                         rel="noreferrer"
                     >
@@ -58,7 +58,7 @@ const tutorial: Messages["tutorial"] = {
                     <br />
                     <br />
                     <strong>2. Fragen erstellen:</strong> Füge die 5 Fragetypen
-                    hinzu und stelle sie ein (Radius, Thermometer, Tentakel,
+                    hinzu und stelle sie ein (Radar, Thermometer, Tentakel,
                     Abgleich, Messung)
                     <br />
                     <br />
@@ -225,10 +225,10 @@ const tutorial: Messages["tutorial"] = {
             ),
         },
         radius: {
-            title: "Radiusfragen: Die Grundlage",
+            title: "Radarfragen: Die Grundlage",
             intro: (
                 <>
-                    Radiusfragen sind der einfachste Fragetyp. So sieht eine
+                    Radarfragen sind der einfachste Fragetyp. So sieht eine
                     Beispielfrage aus:
                 </>
             ),
@@ -679,7 +679,7 @@ const tutorial: Messages["tutorial"] = {
                     <br />
                     <br />
                     <strong>Die fünf Fragetypen im Überblick:</strong>
-                    <br />• <strong>Radius:</strong> Kreise nach Entfernung
+                    <br />• <strong>Radar:</strong> Kreise nach Entfernung
                     (innerhalb/außerhalb)
                     <br />• <strong>Thermometer:</strong> Relativer
                     Entfernungsvergleich (wärmer/kälter)
@@ -696,7 +696,7 @@ const tutorial: Messages["tutorial"] = {
                     gerne{" "}
                     <a
                         href="https://github.com/taibeled/JetLagHideAndSeek/issues"
-                        className="text-blue-500 cursor-pointer"
+                        className="text-link underline cursor-pointer"
                         target="_blank"
                         rel="noreferrer"
                     >
@@ -709,7 +709,7 @@ const tutorial: Messages["tutorial"] = {
                     deine Jet-Lag-Spiele bereichert,{" "}
                     <a
                         href="https://github.com/taibeled/JetLagHideAndSeek"
-                        className="text-blue-500 cursor-pointer"
+                        className="text-link underline cursor-pointer"
                         target="_blank"
                         rel="noreferrer"
                     >

@@ -126,10 +126,7 @@ export const PlacePicker = ({
                     variant="outline"
                     role="combobox"
                     aria-expanded={open}
-                    className={cn(
-                        "w-[300px] justify-between light text-slate-700",
-                        className,
-                    )}
+                    className={cn("w-[300px] justify-between", className)}
                     data-tutorial-id="place-picker"
                 >
                     {$polyGeoJSON
@@ -166,9 +163,9 @@ export const PlacePicker = ({
                         <div
                             className={cn(
                                 "flex justify-between items-center px-3 py-2",
-                                index % 2 === 1 && "bg-slate-100",
+                                index % 2 === 1 && "bg-muted",
                                 !$polyGeoJSON &&
-                                    "transition-colors duration-200 hover:bg-slate-200",
+                                    "transition-colors duration-200 hover:bg-accent",
                             )}
                             key={determineName(location.location)}
                         >
@@ -176,12 +173,12 @@ export const PlacePicker = ({
                                 <TooltipProvider>
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <span className="relative h-6 w-9 shrink-0 text-slate-700">
+                                            <span className="relative h-6 w-9 shrink-0 text-foreground">
                                                 <BsCircleFill className="absolute size-6" />
                                                 {location.added ? (
                                                     <BsCircleFill className="absolute left-3 size-6" />
                                                 ) : (
-                                                    <LucideCircleDashed className="absolute left-3 size-6 rounded-full bg-white" />
+                                                    <LucideCircleDashed className="absolute left-3 size-6 rounded-full bg-background" />
                                                 )}
                                             </span>
                                         </TooltipTrigger>
@@ -209,7 +206,7 @@ export const PlacePicker = ({
                                     (location.added ? (
                                         <LucidePlusSquare
                                             className={cn(
-                                                "text-green-700 cursor-pointer",
+                                                "text-green-700 dark:text-green-400 cursor-pointer",
                                                 $isLoading &&
                                                     "text-muted-foreground cursor-not-allowed",
                                             )}
@@ -231,7 +228,7 @@ export const PlacePicker = ({
                                     ) : (
                                         <LucideMinusSquare
                                             className={cn(
-                                                "text-red-700 cursor-pointer",
+                                                "text-red-700 dark:text-red-400 cursor-pointer",
                                                 $isLoading &&
                                                     "text-muted-foreground cursor-not-allowed",
                                             )}
@@ -253,7 +250,7 @@ export const PlacePicker = ({
                                     ))}
                                 <LucideX
                                     className={cn(
-                                        "scale-[90%] text-gray-700 cursor-pointer hover:bg-slate-300 rounded-full transition-colors duration-200",
+                                        "scale-[90%] text-muted-foreground cursor-pointer hover:bg-accent rounded-full transition-colors duration-200",
                                     )}
                                     onClick={() => {
                                         if (location.base) {
@@ -322,7 +319,7 @@ export const PlacePicker = ({
                                 <>
                                     <a
                                         href="https://github.com/komoot/photon"
-                                        className="text-blue-500"
+                                        className="text-link underline"
                                     >
                                         Photon
                                     </a>{" "}
@@ -366,7 +363,7 @@ export const PlacePicker = ({
                     </CommandList>
                     <Button
                         variant="outline"
-                        className="font-normal bg-slate-50 hover:bg-slate-200"
+                        className="font-normal bg-muted hover:bg-accent"
                         onClick={() => {
                             mapGeoJSON.set(null);
                             polyGeoJSON.set(null);
@@ -379,7 +376,7 @@ export const PlacePicker = ({
                     {$polyGeoJSON && (
                         <Button
                             variant="outline"
-                            className="font-normal hover:bg-slate-200"
+                            className="font-normal hover:bg-accent"
                             onClick={() => {
                                 polyGeoJSON.set(null);
                                 mapGeoJSON.set(null);

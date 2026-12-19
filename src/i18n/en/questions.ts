@@ -7,7 +7,7 @@ const questions = {
     addDialog: {
         title: "Add Question",
         description: "Select which question type you would like to add.",
-        addRadius: "Add Radius",
+        addRadius: "Add Radar",
         addThermometer: "Add Thermometer",
         addTentacles: "Add Tentacles",
         addMatching: "Add Matching",
@@ -32,7 +32,7 @@ const questions = {
         deleteQuestion: "Delete Question",
     },
     titles: {
-        radius: "Radius",
+        radius: "Radar",
         thermometer: "Thermometer",
         tentacles: "Tentacles",
         matching: "Matching",

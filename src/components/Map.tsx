@@ -346,7 +346,10 @@ export const Map = ({ className }: { className?: string }) => {
                 }
             });
 
-            const g = L.geoJSON(mapGeoData);
+            // Styled in globals.css (.elimination-layer) so it follows the colour mode.
+            const g = L.geoJSON(mapGeoData, {
+                style: { className: "elimination-layer" },
+            });
             // @ts-expect-error This is a check such that only this type of layer is removed
             g.eliminationGeoJSON = true;
             g.addTo(map);

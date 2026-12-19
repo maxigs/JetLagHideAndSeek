@@ -132,7 +132,7 @@ export const MeasuringQuestionComponent = ({
         case "mcdonalds":
         case "seven11":
             questionSpecific = (
-                <span className="px-2 text-center text-orange-500">
+                <span className="px-2 text-center text-warning">
                     {t.questions.measuring.eliminatesZonesWarning}
                 </span>
             );
@@ -149,7 +149,7 @@ export const MeasuringQuestionComponent = ({
         case "consulate":
         case "park":
             questionSpecific = (
-                <span className="px-2 text-center text-orange-500">
+                <span className="px-2 text-center text-warning">
                     {t.questions.onlyOnHidingZoneClick}
                 </span>
             );
@@ -158,7 +158,7 @@ export const MeasuringQuestionComponent = ({
             if (data.drag) {
                 questionSpecific = (
                     <>
-                        <p className="px-2 mb-1 text-center text-orange-500">
+                        <p className="px-2 mb-1 text-center text-warning">
                             {t.questions.measuring.modifyCustom}
                             <Checkbox
                                 className="mx-1 my-1"

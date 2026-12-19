@@ -15,6 +15,9 @@ const common = {
     done: "Done",
     loading: "Loading...",
     language: "Language",
+    colorMode: "Colour mode",
+    bright: "Bright",
+    dark: "Dark",
     units: {
         miles: "Miles",
         kilometers: "Kilometers",

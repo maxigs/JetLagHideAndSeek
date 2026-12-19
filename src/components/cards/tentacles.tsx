@@ -149,7 +149,7 @@ export const TentacleQuestionComponent = ({
             </SidebarMenuItem>
             {data.locationType === "custom" && data.drag && (
                 <>
-                    <p className="px-2 mb-1 text-center text-orange-500">
+                    <p className="px-2 mb-1 text-center text-warning">
                         {t.questions.tentacles.modifyLocations}
                         <Checkbox
                             className="mx-1 my-1"

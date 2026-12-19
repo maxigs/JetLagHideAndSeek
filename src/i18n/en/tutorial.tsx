@@ -44,7 +44,7 @@ const tutorial = {
                     know about. To support this free tool, please consider{" "}
                     <a
                         href="https://github.com/taibeled/JetLagHideAndSeek"
-                        className="text-blue-500 cursor-pointer"
+                        className="text-link underline cursor-pointer"
                         target="_blank"
                         rel="noreferrer"
                     >
@@ -68,7 +68,7 @@ const tutorial = {
                     <br />
                     <br />
                     <strong>2. Question Creation:</strong> Add and configure the
-                    5 question types (Radius, Thermometer, Tentacles, Matching,
+                    5 question types (Radar, Thermometer, Tentacles, Matching,
                     Measuring)
                     <br />
                     <br />
@@ -232,10 +232,10 @@ const tutorial = {
             ),
         }),
         radius: sampleStep({
-            title: "Radius Questions: The Foundation",
+            title: "Radar Questions: The Foundation",
             intro: (
                 <>
-                    Radius questions are the simplest question type. Here&apos;s
+                    Radar questions are the simplest question type. Here&apos;s
                     a sample question interface:
                 </>
             ),
@@ -662,7 +662,7 @@ const tutorial = {
                     <br />
                     <br />
                     <strong>Master the Five Question Types:</strong>
-                    <br />• <strong>Radius:</strong> Distance-based circles
+                    <br />• <strong>Radar:</strong> Distance-based circles
                     (inside/outside)
                     <br />• <strong>Thermometer:</strong> Relative distance
                     comparison (warmer/colder)
@@ -678,7 +678,7 @@ const tutorial = {
                     available via the Tutorial button. Feel free to{" "}
                     <a
                         href="https://github.com/taibeled/JetLagHideAndSeek/issues"
-                        className="text-blue-500 cursor-pointer"
+                        className="text-link underline cursor-pointer"
                         target="_blank"
                         rel="noreferrer"
                     >
@@ -691,7 +691,7 @@ const tutorial = {
                     your Jet Lag games, please consider{" "}
                     <a
                         href="https://github.com/taibeled/JetLagHideAndSeek"
-                        className="text-blue-500 cursor-pointer"
+                        className="text-link underline cursor-pointer"
                         target="_blank"
                         rel="noreferrer"
                     >

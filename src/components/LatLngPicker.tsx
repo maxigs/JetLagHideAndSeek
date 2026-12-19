@@ -388,10 +388,10 @@ export const LatitudeLongitude = ({
                             color: colorName === "gold" ? "black" : undefined,
                         }}
                     >
-                        <div className="text-2xl font-semibold font-poppins">
+                        <div className="text-2xl font-semibold font-display">
                             {displayLabel}
                         </div>
-                        <div className="tabular-nums text-right text-sm font-oxygen">
+                        <div className="tabular-nums text-right text-sm font-sans">
                             <div>
                                 {Math.abs(latitude).toFixed(5)}
                                 {"° "}

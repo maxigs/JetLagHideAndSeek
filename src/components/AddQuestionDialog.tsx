@@ -148,6 +148,7 @@ export const AddQuestionDialog = ({
 
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <SidebarMenuButton
+                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-radar text-question-radar-foreground hover:bg-question-radar hover:text-question-radar-foreground"
                         onClick={() => {
                             if (runAddRadius()) setOpen(false);
                         }}
@@ -156,6 +157,7 @@ export const AddQuestionDialog = ({
                         {t.questions.addDialog.addRadius}
                     </SidebarMenuButton>
                     <SidebarMenuButton
+                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-thermometer text-question-thermometer-foreground hover:bg-question-thermometer hover:text-question-thermometer-foreground"
                         onClick={() => {
                             if (runAddThermometer()) setOpen(false);
                         }}
@@ -164,6 +166,7 @@ export const AddQuestionDialog = ({
                         {t.questions.addDialog.addThermometer}
                     </SidebarMenuButton>
                     <SidebarMenuButton
+                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-tentacles text-question-tentacles-foreground hover:bg-question-tentacles hover:text-question-tentacles-foreground"
                         onClick={() => {
                             if (runAddTentacles()) setOpen(false);
                         }}
@@ -172,6 +175,7 @@ export const AddQuestionDialog = ({
                         {t.questions.addDialog.addTentacles}
                     </SidebarMenuButton>
                     <SidebarMenuButton
+                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-matching text-question-matching-foreground hover:bg-question-matching hover:text-question-matching-foreground dark:ring-1 dark:ring-white/40"
                         onClick={() => {
                             if (runAddMatching()) setOpen(false);
                         }}
@@ -180,6 +184,7 @@ export const AddQuestionDialog = ({
                         {t.questions.addDialog.addMatching}
                     </SidebarMenuButton>
                     <SidebarMenuButton
+                        className="h-12 justify-center font-display text-lg font-bold uppercase tracking-wide hover:opacity-90 bg-question-measuring text-question-measuring-foreground hover:bg-question-measuring hover:text-question-measuring-foreground"
                         onClick={() => {
                             if (runAddMeasuring()) setOpen(false);
                         }}
@@ -188,6 +193,7 @@ export const AddQuestionDialog = ({
                         {t.questions.addDialog.addMeasuring}
                     </SidebarMenuButton>
                     <SidebarMenuButton
+                        className="h-12 justify-center border border-border"
                         onClick={async () => {
                             const ok = await runPasteQuestion();
                             if (ok) setOpen(false);

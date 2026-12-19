@@ -16,7 +16,7 @@ const map: Messages["map"] = {
     },
     map: {
         contextMenu: {
-            addRadius: "Radius hinzufügen",
+            addRadius: "Radar hinzufügen",
             addThermometer: "Thermometer hinzufügen",
             addTentacles: "Tentakel hinzufügen",
             addMatching: "Abgleich hinzufügen",
