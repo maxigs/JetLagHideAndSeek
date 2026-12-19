@@ -1,6 +1,9 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import { getMessages } from "@/i18n";
+import {} from "@/maps/api/constants";
+
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
@@ -74,7 +77,7 @@ export const readStreamText = async (
         total += value.byteLength;
         if (total > maxBytes) {
             await reader.cancel();
-            throw new Error("The game data is too large (over 20 MB).");
+            throw new Error(getMessages().options.toasts.dataTooLarge);
         }
         chunks.push(value);
     }

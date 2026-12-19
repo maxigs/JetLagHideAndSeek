@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/sidebar-l";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { UnitSelect } from "@/components/UnitSelect";
+import { useT } from "@/i18n";
 import {
     hiderMode,
     isLoading,
@@ -36,7 +37,8 @@ export const RadiusQuestionComponent = ({
     const $hiderMode = useStore(hiderMode);
     const $questions = useStore(questions);
     const $isLoading = useStore(isLoading);
-    const label = `Radius
+    const t = useT();
+    const label = `${t.questions.titles.radius}
     ${
         $questions
             .filter((q) => q.id === "radius")
@@ -100,7 +102,7 @@ export const RadiusQuestionComponent = ({
                         $isLoading && "text-muted-foreground",
                     )}
                 >
-                    Result
+                    {t.questions.result}
                 </Label>
                 <ToggleGroup
                     className="grow"
@@ -111,8 +113,12 @@ export const RadiusQuestionComponent = ({
                     }
                     disabled={!!$hiderMode || !data.drag || $isLoading}
                 >
-                    <ToggleGroupItem value="outside">Outside</ToggleGroupItem>
-                    <ToggleGroupItem value="inside">Inside</ToggleGroupItem>
+                    <ToggleGroupItem value="outside">
+                        {t.questions.radius.outside}
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="inside">
+                        {t.questions.radius.inside}
+                    </ToggleGroupItem>
                 </ToggleGroup>
             </div>
         </QuestionCard>

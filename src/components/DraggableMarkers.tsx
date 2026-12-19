@@ -5,6 +5,7 @@ import { Fragment } from "react/jsx-runtime";
 import { Marker } from "react-leaflet";
 
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { useT } from "@/i18n";
 import {
     autoSave,
     hiderMode,
@@ -47,6 +48,7 @@ const ColoredMarker = ({
     const $hiderMode = useStore(hiderMode);
     const $autoSave = useStore(autoSave);
     const [open, setOpen] = useState(false);
+    const t = useT();
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -102,7 +104,7 @@ const ColoredMarker = ({
                                             longitude ?? $hiderMode.longitude,
                                     });
                                 }}
-                                label="Hider Location"
+                                label={t.map.draggableMarkers.hiderLocation}
                             />
                         </SidebarMenu>
                     </>
@@ -168,7 +170,7 @@ const ColoredMarker = ({
                         variant="destructive"
                         className="font-semibold font-poppins"
                     >
-                        Disable
+                        {t.map.draggableMarkers.disable}
                     </Button>
                 )}
                 {!$autoSave && (
@@ -176,7 +178,7 @@ const ColoredMarker = ({
                         onClick={save}
                         className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500"
                     >
-                        Save
+                        {t.common.save}
                     </button>
                 )}
             </DialogContent>
@@ -188,6 +190,7 @@ export const DraggableMarkers = () => {
     useStore(triggerLocalRefresh);
     const $questions = useStore(questions);
     const $hiderMode = useStore(hiderMode);
+    const t = useT();
 
     return (
         <Fragment>
@@ -195,7 +198,7 @@ export const DraggableMarkers = () => {
                 <ColoredMarker
                     color="green"
                     key="hider"
-                    sub="Hider Location"
+                    sub={t.map.draggableMarkers.hiderLocation}
                     questionKey={-1}
                     latitude={$hiderMode.latitude}
                     longitude={$hiderMode.longitude}
@@ -253,7 +256,7 @@ export const DraggableMarkers = () => {
                                     color={question.data.colorA}
                                     key={"a" + question.key.toString()}
                                     questionKey={question.key}
-                                    sub="Start"
+                                    sub={t.map.draggableMarkers.start}
                                     latitude={question.data.latA}
                                     longitude={question.data.lngA}
                                     onChange={(e) => {
@@ -268,7 +271,7 @@ export const DraggableMarkers = () => {
                                     color={question.data.colorB}
                                     key={"b" + question.key.toString()}
                                     questionKey={question.key}
-                                    sub="End"
+                                    sub={t.map.draggableMarkers.end}
                                     latitude={question.data.latB}
                                     longitude={question.data.lngB}
                                     onChange={(e) => {

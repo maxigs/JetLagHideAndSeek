@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
+import { language } from "@/i18n";
 import { parseCustomStationsFromText } from "@/maps/api";
 
 describe("parseCustomStationsFromText", () => {
+    // Error messages are localised; the default follows the system locale.
+    beforeAll(() => language.set("en"));
+
     it("parses CSV with headers lat,lng,name", () => {
         const csv =
             "lat,lng,name\n37.7749,-122.4194,San Francisco\n37.784,-122.41,Station B";

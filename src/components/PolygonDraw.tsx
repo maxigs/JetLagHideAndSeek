@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { FeatureGroup, Marker, Polygon, Polyline } from "react-leaflet";
 import { EditControl } from "react-leaflet-draw";
 
+import { useT } from "@/i18n";
 import {
     autoSave,
     drawingQuestionKey,
@@ -61,6 +62,7 @@ const TentacleMarker = ({
 }) => {
     const $autoSave = useStore(autoSave);
     const [open, setOpen] = useState(false);
+    const t = useT();
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -109,7 +111,7 @@ const TentacleMarker = ({
                                     className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
                                     onClick={save}
                                 >
-                                    Save
+                                    {t.common.save}
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         )}
@@ -127,6 +129,7 @@ const MatchingPointMarker = ({
 }) => {
     const $autoSave = useStore(autoSave);
     const [open, setOpen] = useState(false);
+    const t = useT();
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -167,7 +170,7 @@ const MatchingPointMarker = ({
                                     className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
                                     onClick={save}
                                 >
-                                    Save
+                                    {t.common.save}
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         )}
@@ -185,6 +188,7 @@ const MeasuringPointMarker = ({
 }) => {
     const $autoSave = useStore(autoSave);
     const [open, setOpen] = useState(false);
+    const t = useT();
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -225,7 +229,7 @@ const MeasuringPointMarker = ({
                                     className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
                                     onClick={save}
                                 >
-                                    Save
+                                    {t.common.save}
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         )}
@@ -241,11 +245,17 @@ export const PolygonDraw = () => {
     const $questions = useStore(questions);
 
     const featureRef = useRef<any | null>(null);
+    const t = useT();
 
     let question: Question | undefined;
 
+    // The draw control is rebuilt on every render (its callbacks change), so
+    // setting the texts here translates the toolbar and its tooltips.
+    _.merge(L.drawLocal, t.map.polygonDraw.drawLocal);
+
     if ($drawingQuestionKey === -1) {
-        L.drawLocal.draw.toolbar.buttons.polygon = "Draw the hiding zone!";
+        L.drawLocal.draw.toolbar.buttons.polygon =
+            t.map.polygonDraw.drawHidingZone;
     } else {
         question = $questions.find((q) => q.key === $drawingQuestionKey);
 
@@ -254,11 +264,11 @@ export const PolygonDraw = () => {
         }
         if (question?.id === "matching") {
             L.drawLocal.draw.toolbar.buttons.polygon =
-                "Draw the matching zone(s)!";
+                t.map.polygonDraw.drawMatchingZones;
         }
         if (question?.id === "measuring") {
             L.drawLocal.draw.toolbar.buttons.polygon =
-                "Draw the measuring zone(s)!";
+                t.map.polygonDraw.drawMeasuringZones;
         }
     }
 

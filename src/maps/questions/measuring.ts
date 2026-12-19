@@ -4,6 +4,7 @@ import _ from "lodash";
 import osmtogeojson from "osmtogeojson";
 import { toast } from "react-toastify";
 
+import { getMessages } from "@/i18n";
 import {
     hiderMode,
     mapGeoJSON,
@@ -122,7 +123,7 @@ export const determineMeasuringBoundary = async (
             const features = osmtogeojson(
                 await findPlacesInZone(
                     "[highspeed=yes]",
-                    "Finding high-speed lines...",
+                    getMessages().api.questions.findingHighSpeedLines,
                     "nwr",
                     "geom",
                 ),
@@ -139,7 +140,7 @@ export const determineMeasuringBoundary = async (
             );
 
             if (!zoneInfo) {
-                toast.error("No admin boundary found at this location");
+                toast.error(getMessages().api.questions.noAdminBoundary);
                 return [turf.multiPolygon([])];
             }
 
@@ -199,7 +200,7 @@ export const determineMeasuringBoundary = async (
                             (
                                 await findPlacesInZone(
                                     '["aeroway"="aerodrome"]["iata"]', // Only commercial airports have IATA codes,
-                                    "Finding airports...",
+                                    getMessages().api.questions.findingAirports,
                                 )
                             ).elements,
                             (feature: any) => feature.tags.iata,
@@ -219,7 +220,7 @@ export const determineMeasuringBoundary = async (
                         (
                             await findPlacesInZone(
                                 '[place=city]["population"~"^[1-9]+[0-9]{6}$"]', // The regex is faster than (if:number(t["population"])>1000000)
-                                "Finding cities...",
+                                getMessages().api.questions.findingCities,
                             )
                         ).elements.map((x: any) =>
                             turf.point([
@@ -245,7 +246,9 @@ export const determineMeasuringBoundary = async (
 
             const data = await findPlacesInZone(
                 `[${LOCATION_FIRST_TAG[location]}=${location}]`,
-                `Finding ${prettifyLocation(location, true).toLowerCase()}...`,
+                getMessages().api.questions.findingPlaces(
+                    prettifyLocation(location, true),
+                ),
                 "nwr",
                 "center",
                 [],
@@ -254,20 +257,19 @@ export const determineMeasuringBoundary = async (
 
             if (data.remark && data.remark.startsWith("runtime error")) {
                 toast.error(
-                    `Error finding ${prettifyLocation(
-                        location,
-                        true,
-                    ).toLowerCase()}. Please enable hiding zone mode and switch to the Large Game variation of this question.`,
+                    getMessages().api.questions.errorFindingPlaces(
+                        prettifyLocation(location, true),
+                    ),
                 );
                 return [turf.multiPolygon([])];
             }
 
             if (data.elements.length >= 1000) {
                 toast.error(
-                    `Too many ${prettifyLocation(
-                        location,
-                        true,
-                    ).toLowerCase()} found (${data.elements.length}). Please enable hiding zone mode and switch to the Large Game variation of this question.`,
+                    getMessages().api.questions.tooManyPlaces(
+                        prettifyLocation(location, true),
+                        data.elements.length,
+                    ),
                 );
                 return [turf.multiPolygon([])];
             }

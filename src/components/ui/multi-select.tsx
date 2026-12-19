@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -77,7 +78,7 @@ interface MultiSelectProps
 
     /**
      * Placeholder text to be displayed when no values are selected.
-     * Optional, defaults to "Select options".
+     * Optional, defaults to a translated "Select options".
      */
     placeholder?: string;
 
@@ -129,7 +130,7 @@ export const MultiSelect = React.forwardRef<
             onValueChange,
             variant,
             defaultValue = [],
-            placeholder = "Select options",
+            placeholder,
             animation = 0,
             maxCount = 3,
             modalPopover = false,
@@ -142,6 +143,7 @@ export const MultiSelect = React.forwardRef<
         const [selectedValues, setSelectedValues] =
             React.useState<string[]>(defaultValue);
         const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
+        const t = useT();
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const [isAnimating, setIsAnimating] = React.useState(false);
 
@@ -282,7 +284,10 @@ export const MultiSelect = React.forwardRef<
                                                 animationDuration: `${animation}s`,
                                             }}
                                         >
-                                            {`+ ${selectedValues.length - maxCount} more`}
+                                            {t.map.ui.multiSelect.more(
+                                                selectedValues.length -
+                                                    maxCount,
+                                            )}
                                             <CircleX
                                                 className="ml-2 h-4 w-4 cursor-pointer"
                                                 onClick={(event) => {
@@ -311,7 +316,8 @@ export const MultiSelect = React.forwardRef<
                         ) : (
                             <div className="flex items-center justify-between w-full mx-auto">
                                 <span className="text-sm text-muted-foreground mx-3">
-                                    {placeholder}
+                                    {placeholder ??
+                                        t.map.ui.multiSelect.placeholder}
                                 </span>
                                 <ChevronDown className="h-4 cursor-pointer text-muted-foreground mx-2" />
                             </div>
@@ -325,11 +331,13 @@ export const MultiSelect = React.forwardRef<
                 >
                     <Command>
                         <CommandInput
-                            placeholder="Search..."
+                            placeholder={t.map.ui.multiSelect.search}
                             onKeyDown={handleInputKeyDown}
                         />
                         <CommandList>
-                            <CommandEmpty>No results found.</CommandEmpty>
+                            <CommandEmpty>
+                                {t.map.ui.multiSelect.noResults}
+                            </CommandEmpty>
                             <CommandGroup>
                                 <CommandItem
                                     key="all"
@@ -347,7 +355,9 @@ export const MultiSelect = React.forwardRef<
                                     >
                                         <CheckIcon className="h-4 w-4" />
                                     </div>
-                                    <span>(Select All)</span>
+                                    <span>
+                                        {t.map.ui.multiSelect.selectAll}
+                                    </span>
                                 </CommandItem>
                                 {options.map((option) => {
                                     const isSelected = selectedValues.includes(
@@ -392,7 +402,7 @@ export const MultiSelect = React.forwardRef<
                                                 onSelect={handleClear}
                                                 className="flex-1 justify-center cursor-pointer"
                                             >
-                                                Clear
+                                                {t.map.ui.multiSelect.clear}
                                             </CommandItem>
                                             <Separator
                                                 orientation="vertical"
@@ -404,7 +414,7 @@ export const MultiSelect = React.forwardRef<
                                         onSelect={() => setIsPopoverOpen(false)}
                                         className="flex-1 justify-center cursor-pointer max-w-full"
                                     >
-                                        Close
+                                        {t.map.ui.multiSelect.close}
                                     </CommandItem>
                                 </div>
                             </CommandGroup>

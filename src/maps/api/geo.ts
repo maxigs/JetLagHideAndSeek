@@ -1,5 +1,7 @@
 import type { LatLngTuple } from "leaflet";
 
+import { getMessages } from "@/i18n";
+
 import type { APILocations, OpenStreetMap } from "./types";
 
 export const convertToLongLat = (coordinates: LatLngTuple): number[] => {
@@ -10,43 +12,13 @@ export const convertToLatLong = (coordinates: number[]): LatLngTuple => {
     return [coordinates[1], coordinates[0]];
 };
 
+/** Display name of a location type in the current language. */
 export const prettifyLocation = (
     location: APILocations,
     plural: boolean = false,
 ): string => {
-    if (plural) {
-        switch (location) {
-            case "library":
-                return "Libraries";
-            default:
-                return prettifyLocation(location) + "s";
-        }
-    }
-
-    switch (location) {
-        case "aquarium":
-            return "Aquarium";
-        case "hospital":
-            return "Hospital";
-        case "peak":
-            return "Mountain";
-        case "museum":
-            return "Museum";
-        case "theme_park":
-            return "Theme Park";
-        case "zoo":
-            return "Zoo";
-        case "cinema":
-            return "Cinema";
-        case "library":
-            return "Library";
-        case "golf_course":
-            return "Golf Course";
-        case "consulate":
-            return "Foreign Consulate";
-        case "park":
-            return "Park";
-    }
+    const { locations } = getMessages().api;
+    return (plural ? locations.plural : locations.singular)[location];
 };
 
 export const determineName = (feature: OpenStreetMap) => {

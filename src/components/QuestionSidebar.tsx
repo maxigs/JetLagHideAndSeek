@@ -11,6 +11,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar-l";
+import { useT } from "@/i18n";
 import {
     autoSave,
     isLoading,
@@ -33,11 +34,14 @@ export const QuestionSidebar = () => {
     const $questions = useStore(questions);
     const $autoSave = useStore(autoSave);
     const $isLoading = useStore(isLoading);
+    const t = useT();
 
     return (
         <Sidebar>
             <div className="flex items-center justify-between">
-                <h2 className="ml-4 mt-4 font-poppins text-2xl">Questions</h2>
+                <h2 className="ml-4 mt-4 font-poppins text-2xl">
+                    {t.questions.sidebar.title}
+                </h2>
                 <SidebarCloseIcon
                     className="mr-2 visible md:hidden"
                     onClick={() => {
@@ -99,7 +103,7 @@ export const QuestionSidebar = () => {
                         <SidebarMenuItem>
                             <AddQuestionDialog>
                                 <SidebarMenuButton disabled={$isLoading}>
-                                    Add Question
+                                    {t.questions.sidebar.addQuestion}
                                 </SidebarMenuButton>
                             </AddQuestionDialog>
                         </SidebarMenuItem>
@@ -110,7 +114,7 @@ export const QuestionSidebar = () => {
                                 rel="noopener noreferrer"
                             >
                                 <SidebarMenuButton className="bg-emerald-600 transition-colors">
-                                    Star this on GitHub! It&apos;s free :)
+                                    {t.questions.sidebar.starOnGithub}
                                 </SidebarMenuButton>
                             </a>
                         </SidebarMenuItem>
@@ -121,7 +125,7 @@ export const QuestionSidebar = () => {
                                     onClick={save}
                                     disabled={$isLoading}
                                 >
-                                    Save
+                                    {t.common.save}
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         )}

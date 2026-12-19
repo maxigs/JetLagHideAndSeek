@@ -3,6 +3,7 @@ import * as React from "react";
 import { toast } from "react-toastify";
 
 import { Button } from "@/components/ui/button";
+import { getMessages, useT } from "@/i18n";
 import {
     type CustomPreset,
     customPresets,
@@ -51,13 +52,17 @@ const applyPresetData = (data: any, presetData: unknown): boolean => {
 
 const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
     const $presets = useStore(customPresets);
+    const t = useT();
 
     const presets = $presets.filter((p) =>
         presetTypeHint ? p.type === presetTypeHint : true,
     );
 
     const handleSave = async () => {
-        const name = window.prompt("Name for this preset", "");
+        const name = window.prompt(
+            getMessages().options.presets.namePrompt,
+            "",
+        );
         if (!name) return;
         const toSave = {
             name,
@@ -65,29 +70,37 @@ const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
             data: safeClone(data),
         };
         const p = saveCustomPreset(toSave);
-        toast.success(`Saved preset "${p.name}"`);
+        toast.success(getMessages().options.presets.saved(p.name));
     };
 
     const handleLoad = (preset: CustomPreset) => {
         // copy fields from preset.data into the question data so user can deviate
         if (!applyPresetData(data, preset.data)) {
-            toast.error("This preset doesn't fit this question.");
+            toast.error(getMessages().options.presets.invalidPreset);
             return;
         }
-        toast.info(`Loaded preset "${preset.name}"`);
+        toast.info(getMessages().options.presets.loaded(preset.name));
     };
 
     const handleEdit = (preset: CustomPreset) => {
-        const newName = window.prompt("New preset name", preset.name);
+        const newName = window.prompt(
+            getMessages().options.presets.renamePrompt,
+            preset.name,
+        );
         if (!newName || newName === preset.name) return;
         updateCustomPreset(preset.id, { name: newName });
-        toast.success(`Renamed preset to "${newName}"`);
+        toast.success(getMessages().options.presets.renamed(newName));
     };
 
     const handleDelete = (preset: CustomPreset) => {
-        if (!window.confirm(`Delete preset "${preset.name}"?`)) return;
+        if (
+            !window.confirm(
+                getMessages().options.presets.deleteConfirm(preset.name),
+            )
+        )
+            return;
         deleteCustomPreset(preset.id);
-        toast.info(`Deleted preset "${preset.name}"`);
+        toast.info(getMessages().options.presets.deleted(preset.name));
     };
 
     const handleShare = async (preset: CustomPreset) => {
@@ -98,9 +111,9 @@ const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
         };
         try {
             await navigator.clipboard.writeText(JSON.stringify(payload));
-            toast.success("Preset JSON copied to clipboard");
+            toast.success(getMessages().options.presets.copied);
         } catch {
-            toast.error("Could not copy to clipboard");
+            toast.error(getMessages().options.presets.copyFailed);
         }
     };
 
@@ -108,36 +121,42 @@ const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
         try {
             const text = await navigator.clipboard.readText();
             if (!text) {
-                toast.error("Clipboard is empty");
+                toast.error(getMessages().options.presets.clipboardEmpty);
                 return;
             }
             const payload = JSON.parse(text);
             if (!payload.data) {
-                toast.error("Clipboard JSON is not a preset (missing data)");
+                toast.error(getMessages().options.presets.notAPreset);
                 return;
             }
             if (!applyPresetData(data, payload.data)) {
-                toast.error("This preset doesn't fit this question.");
+                toast.error(getMessages().options.presets.invalidPreset);
                 return;
             }
-            toast.info(`Applied preset "${payload.name ?? "from clipboard"}"`);
+            toast.info(
+                payload.name != null
+                    ? getMessages().options.presets.applied(payload.name)
+                    : getMessages().options.presets.appliedFromClipboard,
+            );
         } catch {
-            toast.error("Could not read or parse clipboard JSON");
+            toast.error(getMessages().options.presets.parseFailed);
         }
     };
 
     return (
         <div className="p-2">
             <div className="flex flex-col sm:flex-row gap-2 *:w-[50%]">
-                <Button onClick={handleSave}>Save as preset</Button>
+                <Button onClick={handleSave}>
+                    {t.options.presets.saveAsPreset}
+                </Button>
                 <Button variant="ghost" onClick={handleApplyFromClipboard}>
-                    Apply from clipboard
+                    {t.options.presets.applyFromClipboard}
                 </Button>
             </div>
 
             {presets.length === 0 ? (
                 <div className="mt-2 text-sm text-muted-foreground">
-                    No presets saved.
+                    {t.options.presets.noPresets}
                 </div>
             ) : (
                 <div className="mt-3 space-y-2 max-h-56 overflow-y-auto">
@@ -154,28 +173,28 @@ const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
                             </div>
                             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                                 <Button size="sm" onClick={() => handleLoad(p)}>
-                                    Load
+                                    {t.options.presets.load}
                                 </Button>
                                 <Button
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleEdit(p)}
                                 >
-                                    Edit
+                                    {t.options.presets.edit}
                                 </Button>
                                 <Button
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleShare(p)}
                                 >
-                                    Share
+                                    {t.options.presets.share}
                                 </Button>
                                 <Button
                                     size="sm"
                                     variant="destructive"
                                     onClick={() => handleDelete(p)}
                                 >
-                                    Delete
+                                    {t.common.delete}
                                 </Button>
                             </div>
                         </div>

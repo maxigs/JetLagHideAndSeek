@@ -8,6 +8,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { useT } from "@/i18n";
 
 type Props = {
     data: any;
@@ -18,17 +19,19 @@ type Props = {
 const PresetsDialog: React.FC<Props> = ({
     data,
     presetTypeHint,
-    triggerLabel = "Use presets",
+    triggerLabel,
 }) => {
+    const t = useT();
+
     return (
         <Dialog>
             <DialogTrigger asChild>
                 <Button size="sm" className="w-full">
-                    {triggerLabel}
+                    {triggerLabel ?? t.options.presets.useTrigger}
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <DialogTitle>Custom Presets</DialogTitle>
+                <DialogTitle>{t.options.presets.dialogTitle}</DialogTitle>
                 <CustomPresets data={data} presetTypeHint={presetTypeHint} />
             </DialogContent>
         </Dialog>

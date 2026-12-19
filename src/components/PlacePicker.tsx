@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/popover";
 import { useTutorialStep } from "@/hooks/use-tutorial-step";
 import { useDebounce } from "@/hooks/useDebounce";
+import { getMessages, useT } from "@/i18n";
 import {
     additionalMapGeoLocations,
     isLoading,
@@ -67,6 +68,7 @@ export const PlacePicker = ({
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState("");
     const debouncedValue = useDebounce<string>(inputValue);
+    const t = useT();
 
     // The latest search result, with the query it belongs to. Results,
     // loading and error are derived from it, and an older, slower response
@@ -131,7 +133,7 @@ export const PlacePicker = ({
                     data-tutorial-id="place-picker"
                 >
                     {$polyGeoJSON
-                        ? "Polygon selected"
+                        ? t.map.placePicker.polygonSelected
                         : $mapGeoLocation &&
                             $mapGeoLocation.properties &&
                             $mapGeoLocation.properties.name
@@ -143,7 +145,7 @@ export const PlacePicker = ({
                             ]
                                 .map((location) => determineName(location))
                                 .join("; ")
-                          : "Hiding bounds"}
+                          : t.map.placePicker.hidingBounds}
                     <ChevronsUpDown className="opacity-50" />
                 </Button>
             </PopoverTrigger>
@@ -186,8 +188,10 @@ export const PlacePicker = ({
 
                                         <TooltipContent>
                                             {location.added
-                                                ? "Included location"
-                                                : "Excluded location"}
+                                                ? t.map.placePicker
+                                                      .includedLocation
+                                                : t.map.placePicker
+                                                      .excludedLocation}
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
@@ -273,7 +277,9 @@ export const PlacePicker = ({
                                                 );
                                             } else {
                                                 return toast.error(
-                                                    "Please add another location in addition mode.",
+                                                    getMessages().map
+                                                        .placePicker
+                                                        .addAnotherLocation,
                                                     {
                                                         autoClose: 3000,
                                                     },
@@ -303,7 +309,7 @@ export const PlacePicker = ({
                 <Separator className="h-[0.5px]" />
                 <Command shouldFilter={false}>
                     <CommandInput
-                        placeholder="Search place..."
+                        placeholder={t.map.placePicker.searchPlace}
                         onKeyUp={(x) => {
                             setInputValue(x.currentTarget.value);
                         }}
@@ -311,7 +317,7 @@ export const PlacePicker = ({
                     <CommandList>
                         <CommandEmpty>
                             {searching ? (
-                                <>Loading...</>
+                                <>{t.map.placePicker.loading}</>
                             ) : error ? (
                                 <>
                                     <a
@@ -320,11 +326,10 @@ export const PlacePicker = ({
                                     >
                                         Photon
                                     </a>{" "}
-                                    is down. Please draw a polygon instead at
-                                    the bottom left of the map.
+                                    {t.map.placePicker.photonDown}
                                 </>
                             ) : (
-                                "No locations found."
+                                t.map.placePicker.noLocationsFound
                             )}
                         </CommandEmpty>
                         <CommandGroup>
@@ -369,7 +374,7 @@ export const PlacePicker = ({
                             clearCache(CacheType.ZONE_CACHE);
                         }}
                     >
-                        Clear Questions & Cache
+                        {t.map.placePicker.clearQuestionsAndCache}
                     </Button>
                     {$polyGeoJSON && (
                         <Button
@@ -381,7 +386,7 @@ export const PlacePicker = ({
                                 questions.set([...questions.get()]);
                             }}
                         >
-                            Reuse Preset Locations
+                            {t.map.placePicker.reusePresetLocations}
                         </Button>
                     )}
                 </Command>

@@ -18,6 +18,7 @@ import {
     SidebarMenu,
     SidebarMenuItem,
 } from "@/components/ui/sidebar-r";
+import { getMessages, useT } from "@/i18n";
 import {
     animateMapMovements,
     autoZoom,
@@ -80,13 +81,11 @@ import { ScrollToTop } from "./ui/scroll-to-top";
 import { MENU_ITEM_CLASSNAME } from "./ui/sidebar-l";
 import { UnitSelect } from "./UnitSelect";
 
-function _previewText(count: number) {
-    return `${count} custom station${count === 1 ? "" : "s"} imported`;
-}
-
 let buttonJustClicked = false;
 
 export const ZoneSidebar = () => {
+    const t = useT();
+    const tz = t.zone.zoneSidebar;
     const $displayHidingZones = useStore(displayHidingZones);
     const $questionFinishedMapData = useStore(questionFinishedMapData);
     const $displayHidingZonesOptions = useStore(displayHidingZonesOptions);
@@ -158,7 +157,8 @@ export const ZoneSidebar = () => {
                 // set them as text, never as HTML
                 const popup = document.createElement("b");
                 popup.textContent = `${
-                    extractStationName(geoJsonPoint) || "No Name Found"
+                    extractStationName(geoJsonPoint) ||
+                    getMessages().zone.zoneSidebar.noNameFound
                 } (${lngLatToText(
                     geoJsonPoint.geometry.coordinates as [number, number],
                 )})`;
@@ -183,7 +183,9 @@ export const ZoneSidebar = () => {
 
             const needsDefault = !useCustomStations || includeDefaultStations;
             if (needsDefault && $displayHidingZonesOptions.length === 0) {
-                toast.error("At least one place type must be selected");
+                toast.error(
+                    getMessages().zone.zoneSidebar.toasts.selectPlaceType,
+                );
                 isLoading.set(false);
                 return;
             }
@@ -210,7 +212,7 @@ export const ZoneSidebar = () => {
                 places = osmtogeojson(
                     await findPlacesInZone(
                         $displayHidingZonesOptions[0],
-                        "Finding stations. This may take a while. Do not press any buttons while this is processing. Don't worry, it will be cached.",
+                        getMessages().zone.zoneSidebar.toasts.findingStations,
                         "nwr",
                         "center",
                         $displayHidingZonesOptions.slice(1),
@@ -314,14 +316,16 @@ export const ZoneSidebar = () => {
                         // Custom-only lists don't have reliable OSM IDs
                         if (useCustomStations && !includeDefaultStations) {
                             toast.warning(
-                                "'Same train line' isn't supported with custom-only station lists; skipping this filter.",
+                                getMessages().zone.zoneSidebar.toasts
+                                    .sameTrainLineCustomOnly,
                             );
                         } else {
                             const nid = nearestTrainStation.properties.id as
                                 string | undefined;
                             if (!nid || !nid.includes("/")) {
                                 toast.warning(
-                                    "Nearest station has no OSM id; skipping 'same train line' filter.",
+                                    getMessages().zone.zoneSidebar.toasts
+                                        .noOsmId,
                                 );
                                 continue;
                             }
@@ -330,9 +334,9 @@ export const ZoneSidebar = () => {
 
                             if (nodes.length === 0) {
                                 toast.warning(
-                                    `No train line found for ${extractStationName(
-                                        nearestTrainStation,
-                                    )}`,
+                                    getMessages().zone.zoneSidebar.toasts.noTrainLineFound(
+                                        extractStationName(nearestTrainStation),
+                                    ),
                                 );
                                 continue;
                             } else {
@@ -354,7 +358,9 @@ export const ZoneSidebar = () => {
                     const englishName = extractStationName(nearestTrainStation);
 
                     if (!englishName)
-                        return toast.error("No English name found");
+                        return toast.error(
+                            getMessages().zone.zoneSidebar.toasts.noEnglishName,
+                        );
 
                     if (question.data.type === "same-first-letter-station") {
                         const letter = englishName[0].toUpperCase();
@@ -442,7 +448,7 @@ export const ZoneSidebar = () => {
             initializeHidingZones().catch((error) => {
                 console.log("Error in hiding zone initialization:", error);
                 toast.error(
-                    "An error occurred during hiding zone initialization",
+                    getMessages().zone.zoneSidebar.toasts.initializationError,
                     { toastId: "hiding-zone-initialization-error" },
                 );
             });
@@ -485,14 +491,17 @@ export const ZoneSidebar = () => {
                 ).catch((error) => {
                     console.log("Error in hiding zone selection:", error);
                     toast.error(
-                        "An error occurred during hiding zone selection",
+                        getMessages().zone.zoneSidebar.toasts.selectionError,
                         { toastId: "hiding-zone-selection-error" },
                     );
                 });
             } else {
-                toast.error("Invalid hiding zone selected", {
-                    toastId: "hiding-zone-selection-error",
-                });
+                toast.error(
+                    getMessages().zone.zoneSidebar.toasts.invalidHidingZone,
+                    {
+                        toastId: "hiding-zone-selection-error",
+                    },
+                );
             }
         } else if ($displayHidingZones) {
             const activeStations = stations.filter(
@@ -519,7 +528,7 @@ export const ZoneSidebar = () => {
     return (
         <Sidebar side="right">
             <div className="flex items-center justify-between">
-                <h2 className="ml-4 mt-4 font-poppins text-2xl">Hiding Zone</h2>
+                <h2 className="ml-4 mt-4 font-poppins text-2xl">{tz.title}</h2>
                 <SidebarCloseIcon
                     className="mr-2 visible md:hidden scale-x-[-1]"
                     onClick={() => {
@@ -534,7 +543,7 @@ export const ZoneSidebar = () => {
                         <SidebarMenu>
                             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                                 <Label className="font-semibold font-poppins">
-                                    Display hiding zones?
+                                    {tz.displayHidingZones}
                                 </Label>
                                 <Checkbox
                                     defaultChecked={$displayHidingZones}
@@ -549,13 +558,12 @@ export const ZoneSidebar = () => {
                                     "text-orange-500",
                                 )}
                             >
-                                Warning: This feature can drastically slow down
-                                your device.
+                                {tz.performanceWarning}
                             </SidebarMenuItem>
                             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                                 <div className="flex flex-row items-center justify-between w-full">
                                     <Label className="font-semibold font-poppins">
-                                        Use custom station list?
+                                        {tz.useCustomStationList}
                                     </Label>
                                     <Checkbox
                                         checked={useCustomStations}
@@ -569,7 +577,7 @@ export const ZoneSidebar = () => {
                             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                                 <div className="flex flex-row items-center justify-between w-full">
                                     <Label className="font-semibold font-poppins">
-                                        Merge duplicated stations?
+                                        {tz.mergeDuplicatedStations}
                                     </Label>
                                     <Checkbox
                                         checked={mergeDuplicates}
@@ -587,9 +595,7 @@ export const ZoneSidebar = () => {
                                     >
                                         <div className="flex flex-col gap-2 w-full">
                                             <Label className="font-semibold font-poppins leading-5">
-                                                Import stations from URL (CSV,
-                                                GeoJSON, KML). This must be a
-                                                raw file link.
+                                                {tz.importFromUrlLabel}
                                             </Label>
                                             <div className="flex gap-2">
                                                 <Input
@@ -631,7 +637,8 @@ export const ZoneSidebar = () => {
                                                                 0
                                                             ) {
                                                                 toast.error(
-                                                                    "No stations found in provided URL",
+                                                                    tz.toasts
+                                                                        .noStationsInUrl,
                                                                 );
                                                                 return;
                                                             }
@@ -639,16 +646,21 @@ export const ZoneSidebar = () => {
                                                                 parsed,
                                                             );
                                                             toast.success(
-                                                                `Imported ${parsed.length} stations`,
+                                                                tz.toasts.importedStations(
+                                                                    parsed.length,
+                                                                ),
                                                             );
                                                         } catch (e: any) {
                                                             toast.error(
-                                                                `Failed to import from URL: ${e.message || e}`,
+                                                                tz.toasts.importFromUrlFailed(
+                                                                    e.message ||
+                                                                        e,
+                                                                ),
                                                             );
                                                         }
                                                     }}
                                                 >
-                                                    Import
+                                                    {tz.importButton}
                                                 </button>
                                             </div>
                                             <div>
@@ -676,7 +688,10 @@ export const ZoneSidebar = () => {
                                                                     MAX_DATA_BYTES
                                                                 ) {
                                                                     throw new Error(
-                                                                        "The game data is too large (over 20 MB).",
+                                                                        getMessages()
+                                                                            .options
+                                                                            .toasts
+                                                                            .dataTooLarge,
                                                                     );
                                                                 }
                                                                 const text =
@@ -694,7 +709,8 @@ export const ZoneSidebar = () => {
                                                                 all.length === 0
                                                             ) {
                                                                 toast.error(
-                                                                    "No stations found in uploaded files",
+                                                                    tz.toasts
+                                                                        .noStationsInFiles,
                                                                 );
                                                                 return;
                                                             }
@@ -729,11 +745,16 @@ export const ZoneSidebar = () => {
                                                                 unique,
                                                             );
                                                             toast.success(
-                                                                `Imported ${unique.length} stations`,
+                                                                tz.toasts.importedStations(
+                                                                    unique.length,
+                                                                ),
                                                             );
                                                         } catch (e: any) {
                                                             toast.error(
-                                                                `Failed to import files: ${e.message || e}`,
+                                                                tz.toasts.importFilesFailed(
+                                                                    e.message ||
+                                                                        e,
+                                                                ),
                                                             );
                                                         }
                                                     }}
@@ -741,8 +762,7 @@ export const ZoneSidebar = () => {
                                             </div>
                                             <div className="flex flex-row items-center justify-between w-full">
                                                 <Label className="font-semibold font-poppins">
-                                                    Include default stations
-                                                    with custom list?
+                                                    {tz.includeDefaultStations}
                                                 </Label>
                                                 <Checkbox
                                                     checked={
@@ -758,7 +778,7 @@ export const ZoneSidebar = () => {
                                             </div>
                                             {$customStations.length > 0 && (
                                                 <div className="text-sm text-gray-300">
-                                                    {_previewText(
+                                                    {tz.customStationsImported(
                                                         $customStations.length,
                                                     )}
                                                 </div>
@@ -773,7 +793,7 @@ export const ZoneSidebar = () => {
                                                             )
                                                         }
                                                     >
-                                                        Clear Imported
+                                                        {tz.clearImported}
                                                     </Button>
                                                 </div>
                                             )}
@@ -785,55 +805,60 @@ export const ZoneSidebar = () => {
                                 <MultiSelect
                                     options={[
                                         {
-                                            label: "Railway Stations",
+                                            label: tz.placeTypes
+                                                .railwayStations,
                                             value: "[railway=station]",
                                         },
                                         {
-                                            label: "Railway Halts",
+                                            label: tz.placeTypes.railwayHalts,
                                             value: "[railway=halt]",
                                         },
                                         {
-                                            label: "Railway Stops",
+                                            label: tz.placeTypes.railwayStops,
                                             value: "[railway=stop]",
                                         },
                                         {
-                                            label: "Tram Stops",
+                                            label: tz.placeTypes.tramStops,
                                             value: "[railway=tram_stop]",
                                         },
                                         {
-                                            label: "Bus Stops",
+                                            label: tz.placeTypes.busStops,
                                             value: "[highway=bus_stop]",
                                         },
                                         {
-                                            label: "Ferry Terminals",
+                                            label: tz.placeTypes.ferryTerminals,
                                             value: "[amenity=ferry_terminal]",
                                         },
                                         {
-                                            label: "Ferry Platforms (public transport)",
+                                            label: tz.placeTypes.ferryPlatforms,
                                             value: "[public_transport=platform][platform=ferry]",
                                         },
                                         {
-                                            label: "Funicular Stations",
+                                            label: tz.placeTypes
+                                                .funicularStations,
                                             value: "[railway=funicular]",
                                         },
                                         {
-                                            label: "Aerialway Stations",
+                                            label: tz.placeTypes
+                                                .aerialwayStations,
                                             value: "[aerialway=station]",
                                         },
                                         {
-                                            label: "Railway Stations Excluding Subways",
+                                            label: tz.placeTypes
+                                                .railwayStationsExcludingSubways,
                                             value: "[railway=station][subway!=yes]",
                                         },
                                         {
-                                            label: "Subway Stations",
+                                            label: tz.placeTypes.subwayStations,
                                             value: "[railway=station][subway=yes]",
                                         },
                                         {
-                                            label: "Light Rail Stations",
+                                            label: tz.placeTypes
+                                                .lightRailStations,
                                             value: "[railway=station][light_rail=yes]",
                                         },
                                         {
-                                            label: "Light Rail Halts",
+                                            label: tz.placeTypes.lightRailHalts,
                                             value: "[railway=halt][light_rail=yes]",
                                         },
                                     ]}
@@ -841,7 +866,7 @@ export const ZoneSidebar = () => {
                                         displayHidingZonesOptions.set
                                     }
                                     defaultValue={$displayHidingZonesOptions}
-                                    placeholder="Select allowed places"
+                                    placeholder={tz.selectAllowedPlaces}
                                     animation={2}
                                     maxCount={3}
                                     modalPopover
@@ -855,7 +880,7 @@ export const ZoneSidebar = () => {
                             </SidebarMenuItem>
                             <SidebarMenuItem>
                                 <Label className="font-semibold font-poppins ml-2">
-                                    Hiding Zone Radius
+                                    {tz.hidingZoneRadius}
                                 </Label>
                                 <div
                                     className={cn(
@@ -891,7 +916,7 @@ export const ZoneSidebar = () => {
                                     }}
                                     disabled={$isLoading}
                                 >
-                                    No Display
+                                    {tz.noDisplay}
                                 </SidebarMenuItem>
                             )}
                             {$displayHidingZones && stations.length > 0 && (
@@ -903,7 +928,7 @@ export const ZoneSidebar = () => {
                                     }}
                                     disabled={$isLoading}
                                 >
-                                    All Stations
+                                    {tz.allStations}
                                 </SidebarMenuItem>
                             )}
                             {$displayHidingZones && stations.length > 0 && (
@@ -915,7 +940,7 @@ export const ZoneSidebar = () => {
                                     }}
                                     disabled={$isLoading}
                                 >
-                                    All Zones
+                                    {tz.allZones}
                                 </SidebarMenuItem>
                             )}
                             {$displayHidingZones && stations.length > 0 && (
@@ -929,7 +954,7 @@ export const ZoneSidebar = () => {
                                     }}
                                     disabled={$isLoading}
                                 >
-                                    No Overlap
+                                    {tz.noOverlap}
                                 </SidebarMenuItem>
                             )}
                             {$displayHidingZones && hidingZoneModeStationID && (
@@ -940,7 +965,7 @@ export const ZoneSidebar = () => {
                                     )}
                                     disabled={$isLoading}
                                 >
-                                    Current:{" "}
+                                    {tz.current}{" "}
                                     {(() => {
                                         const selected = stations.find(
                                             (x) =>
@@ -982,7 +1007,7 @@ export const ZoneSidebar = () => {
                                         }}
                                         disabled={$isLoading}
                                     >
-                                        Clear Disabled
+                                        {tz.clearDisabled}
                                     </SidebarMenuItem>
                                 )}
                             {$displayHidingZones && (
@@ -998,7 +1023,7 @@ export const ZoneSidebar = () => {
                                     }}
                                     disabled={$isLoading}
                                 >
-                                    Disable All
+                                    {tz.disableAll}
                                 </SidebarMenuItem>
                             )}
                             {$displayHidingZones && (
@@ -1011,14 +1036,14 @@ export const ZoneSidebar = () => {
                                     shouldFilter={isStationSearchActive}
                                 >
                                     <CommandInput
-                                        placeholder="Search for a hiding zone..."
+                                        placeholder={tz.searchPlaceholder}
                                         value={stationSearch}
                                         onValueChange={setStationSearch}
                                         disabled={$isLoading}
                                     />
                                     <CommandList className="max-h-full">
                                         <CommandEmpty>
-                                            No hiding zones found.
+                                            {tz.noHidingZonesFound}
                                         </CommandEmpty>
                                         <CommandGroup>
                                             {stations.map((station) => (
@@ -1108,7 +1133,7 @@ export const ZoneSidebar = () => {
                                                         className="bg-slate-600 p-0.5 rounded-md"
                                                         disabled={$isLoading}
                                                     >
-                                                        View
+                                                        {tz.view}
                                                     </button>
                                                 </CommandItem>
                                             ))}
@@ -1203,7 +1228,8 @@ async function selectionProcess(
                         unit: "miles",
                         locationType: question.data.type,
                     },
-                    "Finding matching locations to hiding zone...",
+                    getMessages().zone.zoneSidebar.toasts
+                        .findingMatchingLocations,
                 );
 
                 const distances: any[] = await Promise.all(
@@ -1403,9 +1429,7 @@ async function selectionProcess(
     }
 
     if (_.isEqual(mapData, BLANK_GEOJSON)) {
-        toast.warning(
-            "The hider cannot be in this hiding zone. This wasn't eliminated on the sidebar as its absence was caused by multiple criteria.",
-        );
+        toast.warning(getMessages().zone.zoneSidebar.toasts.hiderCannotBeHere);
     }
 
     showGeoJSON(mapData);
