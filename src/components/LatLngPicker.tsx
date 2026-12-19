@@ -13,6 +13,7 @@ import { DecimalInput } from "@/components/DecimalInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDebounce } from "@/hooks/useDebounce";
+import { getMessages, useT } from "@/i18n";
 import { allowGooglePlusCodes, isLoading } from "@/lib/context";
 import { cn } from "@/lib/utils";
 import { determineName, geocode, ICON_COLORS } from "@/maps/api";
@@ -107,6 +108,7 @@ const LatLngEditForm = ({
     const [loading, setLoading] = useState(false);
     const $allowGooglePlusCodes = useStore(allowGooglePlusCodes);
     const googlePlusCodesRef = useRef<HTMLInputElement>(null);
+    const t = useT();
 
     // The latest search result, with the query it belongs to. Results,
     // loading and error are derived from it, and an older, slower response
@@ -168,17 +170,17 @@ const LatLngEditForm = ({
         <>
             <Command shouldFilter={false}>
                 <CommandInput
-                    placeholder="Search place..."
+                    placeholder={t.map.latLngPicker.searchPlace}
                     onKeyUp={(x) => setInputValue(x.currentTarget.value)}
                     disabled={disabled}
                 />
                 <CommandList>
                     <CommandEmpty>
                         {loading || searching
-                            ? "Loading..."
+                            ? t.map.latLngPicker.loading
                             : error
-                              ? "Error loading places."
-                              : "No locations found."}
+                              ? t.map.latLngPicker.errorLoadingPlaces
+                              : t.map.latLngPicker.noLocationsFound}
                     </CommandEmpty>
                     <CommandGroup>
                         {results.map((result) => (
@@ -203,7 +205,9 @@ const LatLngEditForm = ({
                 </CommandList>
             </Command>
             <div className="flex gap-2 items-center">
-                <Label className="min-w-16">Latitude</Label>
+                <Label className="min-w-16">
+                    {t.map.latLngPicker.latitude}
+                </Label>
                 <DecimalInput
                     value={Math.abs(latitude)}
                     max={90}
@@ -220,11 +224,15 @@ const LatLngEditForm = ({
                     onClick={() => onChange(-latitude, null)}
                     disabled={disabled}
                 >
-                    {latitude > 0 ? "N" : "S"}
+                    {latitude > 0
+                        ? t.map.latLngPicker.north
+                        : t.map.latLngPicker.south}
                 </Button>
             </div>
             <div className="flex gap-2 items-center">
-                <Label className="min-w-16">Longitude</Label>
+                <Label className="min-w-16">
+                    {t.map.latLngPicker.longitude}
+                </Label>
                 <DecimalInput
                     value={Math.abs(longitude)}
                     max={180}
@@ -242,7 +250,9 @@ const LatLngEditForm = ({
                     onClick={() => onChange(null, -longitude)}
                     disabled={disabled}
                 >
-                    {longitude > 0 ? "E" : "W"}
+                    {longitude > 0
+                        ? t.map.latLngPicker.east
+                        : t.map.latLngPicker.west}
                 </Button>
             </div>
 
@@ -251,12 +261,16 @@ const LatLngEditForm = ({
                     <Separator />
 
                     <div className="flex gap-2 items-center">
-                        <Label className="min-w-32">Google Plus Code</Label>
+                        <Label className="min-w-32">
+                            {t.map.latLngPicker.googlePlusCode}
+                        </Label>
                         <Input
                             type="text"
                             disabled={disabled}
                             ref={googlePlusCodesRef}
-                            placeholder="i.e., Q9CM+3P Narita, Chiba, Japan"
+                            placeholder={
+                                t.map.latLngPicker.googlePlusCodePlaceholder
+                            }
                         />
                         <Button
                             variant="secondary"
@@ -272,7 +286,9 @@ const LatLngEditForm = ({
                                 let codeBase = code.split(" ")[0];
 
                                 if (!olc.isValid(codeBase)) {
-                                    toast.error("Invalid Google Plus code");
+                                    toast.error(
+                                        t.map.latLngPicker.invalidPlusCode,
+                                    );
                                     return;
                                 }
 
@@ -289,7 +305,8 @@ const LatLngEditForm = ({
 
                                     if (geo.length === 0) {
                                         toast.error(
-                                            "Could not resolve location for short code",
+                                            t.map.latLngPicker
+                                                .shortCodeUnresolved,
                                         );
                                         setLoading(false);
                                         return;
@@ -315,7 +332,7 @@ const LatLngEditForm = ({
                             }}
                             disabled={disabled}
                         >
-                            Import
+                            {t.map.latLngPicker.import}
                         </Button>
                     </div>
                 </>
@@ -328,7 +345,7 @@ export const LatitudeLongitude = ({
     latitude,
     longitude,
     onChange,
-    label = "Location",
+    label,
     colorName,
     children,
     disabled,
@@ -345,6 +362,8 @@ export const LatitudeLongitude = ({
     inlineEdit?: boolean;
 }) => {
     const $isLoading = useStore(isLoading);
+    const t = useT();
+    const displayLabel = label ?? t.map.latLngPicker.location;
 
     const color = colorName ? ICON_COLORS[colorName] : "transparent";
 
@@ -370,18 +389,22 @@ export const LatitudeLongitude = ({
                         }}
                     >
                         <div className="text-2xl font-semibold font-poppins">
-                            {label}
+                            {displayLabel}
                         </div>
                         <div className="tabular-nums text-right text-sm font-oxygen">
                             <div>
                                 {Math.abs(latitude).toFixed(5)}
                                 {"° "}
-                                {latitude > 0 ? "N" : "S"}
+                                {latitude > 0
+                                    ? t.map.latLngPicker.north
+                                    : t.map.latLngPicker.south}
                             </div>
                             <div>
                                 {Math.abs(longitude).toFixed(5)}
                                 {"° "}
-                                {longitude > 0 ? "E" : "W"}
+                                {longitude > 0
+                                    ? t.map.latLngPicker.east
+                                    : t.map.latLngPicker.west}
                             </div>
                         </div>
                     </div>
@@ -408,7 +431,7 @@ export const LatitudeLongitude = ({
                                 <Button
                                     disabled={disabled}
                                     variant="outline"
-                                    title="Edit coordinates"
+                                    title={t.map.latLngPicker.editCoordinates}
                                 >
                                     <EditIcon />
                                 </Button>
@@ -416,7 +439,9 @@ export const LatitudeLongitude = ({
                             <DialogContent>
                                 <DialogHeader>
                                     <DialogTitle className="text-2xl">
-                                        Update {label}
+                                        {t.map.latLngPicker.updateTitle(
+                                            displayLabel,
+                                        )}
                                     </DialogTitle>
                                 </DialogHeader>
                                 <LatLngEditForm
@@ -427,7 +452,9 @@ export const LatitudeLongitude = ({
                                 />
                                 <DialogFooter>
                                     <DialogClose asChild>
-                                        <Button>Done</Button>
+                                        <Button>
+                                            {t.map.latLngPicker.done}
+                                        </Button>
                                     </DialogClose>
                                 </DialogFooter>
                             </DialogContent>
@@ -444,7 +471,10 @@ export const LatitudeLongitude = ({
                             variant="outline"
                             onClick={() => {
                                 if (!navigator || !navigator.geolocation)
-                                    return alert("Geolocation not supported");
+                                    return alert(
+                                        getMessages().map.latLngPicker
+                                            .geolocationUnsupported,
+                                    );
 
                                 isLoading.set(true);
 
@@ -471,15 +501,20 @@ export const LatitudeLongitude = ({
                                             isLoading.set(false);
                                         }),
                                     {
-                                        pending: "Fetching location",
-                                        success: "Location fetched",
-                                        error: "Could not fetch location",
+                                        pending:
+                                            getMessages().map.latLngPicker
+                                                .fetchingLocation,
+                                        success:
+                                            getMessages().map.latLngPicker
+                                                .locationFetched,
+                                        error: getMessages().map.latLngPicker
+                                            .locationFetchFailed,
                                     },
                                     { autoClose: 500 },
                                 );
                             }}
                             disabled={disabled}
-                            title="Set to current location"
+                            title={t.map.latLngPicker.setToCurrentLocation}
                         >
                             <LocateIcon />
                         </Button>
@@ -488,7 +523,7 @@ export const LatitudeLongitude = ({
                             onClick={() => {
                                 if (!navigator || !navigator.clipboard) {
                                     toast.error(
-                                        "Clipboard API not supported in your browser",
+                                        getMessages().map.clipboard.unsupported,
                                     );
                                     return;
                                 }
@@ -512,23 +547,27 @@ export const LatitudeLongitude = ({
                                                 return;
                                             }
                                             throw new Error(
-                                                "Could not find coordinates in clipboard content",
+                                                getMessages().map.clipboard
+                                                    .noCoordinatesInContent,
                                             );
                                         })
                                         .finally(() => {
                                             isLoading.set(false);
                                         }),
                                     {
-                                        pending: "Reading from clipboard",
+                                        pending:
+                                            getMessages().map.clipboard.reading,
                                         success:
-                                            "Coordinates set from clipboard",
-                                        error: "No valid coordinates found in clipboard",
+                                            getMessages().map.clipboard
+                                                .coordinatesSet,
+                                        error: getMessages().map.clipboard
+                                            .noValidCoordinates,
                                     },
                                     { autoClose: 1000 },
                                 );
                             }}
                             disabled={disabled}
-                            title="Paste coordinates from clipboard"
+                            title={t.map.latLngPicker.pasteCoordinates}
                         >
                             <ClipboardPasteIcon />
                         </Button>
@@ -537,7 +576,7 @@ export const LatitudeLongitude = ({
                             onClick={() => {
                                 if (!navigator || !navigator.clipboard) {
                                     toast.error(
-                                        "Clipboard API not supported in your browser",
+                                        getMessages().map.clipboard.unsupported,
                                     );
                                     return;
                                 }
@@ -549,14 +588,17 @@ export const LatitudeLongitude = ({
                                         )}°${longitude > 0 ? "E" : "W"}`,
                                     ),
                                     {
-                                        pending: "Writing to clipboard...",
-                                        success: "Coordinates copied!",
-                                        error: "An error occurred while copying",
+                                        pending:
+                                            getMessages().map.clipboard.writing,
+                                        success:
+                                            getMessages().map.clipboard.copied,
+                                        error: getMessages().map.clipboard
+                                            .copyError,
                                     },
                                     { autoClose: 1000 },
                                 );
                             }}
-                            title="Copy coordinates to clipboard"
+                            title={t.map.latLngPicker.copyCoordinates}
                         >
                             <ClipboardCopyIcon />
                         </Button>

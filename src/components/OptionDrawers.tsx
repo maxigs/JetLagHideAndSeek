@@ -9,6 +9,7 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/components/ui/drawer";
+import { getMessages, language, LANGUAGES, useLanguage, useT } from "@/i18n";
 import {
     allowGooglePlusCodes,
     animateMapMovements,
@@ -59,6 +60,8 @@ import { UnitSelect } from "./UnitSelect";
 
 export const OptionDrawers = ({ className }: { className?: string }) => {
     useStore(triggerLocalRefresh);
+    const t = useT();
+    const $language = useLanguage();
     const $defaultCustomQuestions = useStore(defaultCustomQuestions);
     const $allowGooglePlusCodes = useStore(allowGooglePlusCodes);
     const $defaultUnit = useStore(defaultUnit);
@@ -120,23 +123,23 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
             <Button
                 className="shadow-md"
                 onClick={saveToFile}
-                title="Download current hiding zone as a JSON file"
+                title={t.options.optionDrawers.saveFileTitle}
             >
-                Save File
+                {t.options.optionDrawers.saveFile}
             </Button>
             <Button
                 className="shadow-md"
                 onClick={() => fileInputRef.current?.click()}
-                title="Load a hiding zone from a JSON file"
+                title={t.options.optionDrawers.loadFileTitle}
             >
-                Load File
+                {t.options.optionDrawers.loadFile}
             </Button>
             <Button
                 className="shadow-md"
                 onClick={shareHidingZone}
                 data-tutorial-id="share-questions-button"
             >
-                Share
+                {t.options.optionDrawers.share}
             </Button>
             <Button
                 className="w-24 shadow-md"
@@ -144,7 +147,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                     showTutorial.set(true);
                 }}
             >
-                Tutorial
+                {t.options.optionDrawers.tutorial}
             </Button>
             <Drawer open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
                 <DrawerTrigger className="w-24" asChild>
@@ -152,65 +155,87 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                         className="w-24 shadow-md"
                         data-tutorial-id="option-questions-button"
                     >
-                        Options
+                        {t.options.optionDrawers.options}
                     </Button>
                 </DrawerTrigger>
                 <DrawerContent>
                     <div className="flex flex-col items-center gap-4 mb-4">
                         <DrawerHeader>
                             <DrawerTitle className="text-4xl font-semibold font-poppins">
-                                Options
+                                {t.options.optionDrawers.options}
                             </DrawerTitle>
                         </DrawerHeader>
                         <div className="overflow-y-scroll max-h-[40vh] flex flex-col items-center gap-4 max-w-[1000px] px-12">
+                            <Label>{t.common.language}</Label>
+                            <Select
+                                trigger={t.common.language}
+                                options={LANGUAGES}
+                                value={$language}
+                                onValueChange={(v) => language.set(v)}
+                            />
+                            <Separator className="bg-slate-300 w-[280px]" />
                             <div className="flex flex-row max-[330px]:flex-col gap-4">
                                 <Button
                                     onClick={() => {
                                         if (!navigator || !navigator.clipboard)
                                             return toast.error(
-                                                "Clipboard not supported",
+                                                getMessages().options.toasts
+                                                    .clipboardNotSupported,
                                             );
                                         navigator.clipboard.writeText(
                                             JSON.stringify($hidingZone),
                                         );
                                         toast.success(
-                                            "Hiding zone copied successfully",
+                                            getMessages().options.toasts
+                                                .hidingZoneCopied,
                                             {
                                                 autoClose: 2000,
                                             },
                                         );
                                     }}
                                 >
-                                    Copy Hiding Zone
+                                    {t.options.optionDrawers.copyHidingZone}
                                 </Button>
                                 <Button
                                     onClick={() => {
                                         if (!navigator || !navigator.clipboard)
                                             return toast.error(
-                                                "Clipboard not supported",
+                                                getMessages().options.toasts
+                                                    .clipboardNotSupported,
                                             );
                                         navigator.clipboard
                                             .readText()
                                             .then(loadHidingZone);
                                     }}
                                 >
-                                    Paste Hiding Zone
+                                    {t.options.optionDrawers.pasteHidingZone}
                                 </Button>
                             </div>
                             <Separator className="bg-slate-300 w-[280px]" />
-                            <Label>Default Unit</Label>
+                            <Label>{t.options.optionDrawers.defaultUnit}</Label>
                             <UnitSelect
                                 unit={$defaultUnit}
                                 onChange={defaultUnit.set}
                             />
                             <Separator className="bg-slate-300 w-[280px]" />
-                            <Label>New Custom Question Defaults</Label>
+                            <Label>
+                                {
+                                    t.options.optionDrawers
+                                        .newCustomQuestionDefaults
+                                }
+                            </Label>
                             <Select
-                                trigger="New custom default"
+                                trigger={
+                                    t.options.optionDrawers
+                                        .newCustomDefaultTrigger
+                                }
                                 options={{
-                                    ask: "Ask each time",
-                                    blank: "Start blank",
-                                    prefill: "Copy from current",
+                                    ask: t.options.optionDrawers.customInit.ask,
+                                    blank: t.options.optionDrawers.customInit
+                                        .blank,
+                                    prefill:
+                                        t.options.optionDrawers.customInit
+                                            .prefill,
                                 }}
                                 value={$customInitPref}
                                 onValueChange={(v) =>
@@ -218,9 +243,11 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 }
                             />
                             <Separator className="bg-slate-300 w-[280px]" />
-                            <Label>Base map style</Label>
+                            <Label>
+                                {t.options.optionDrawers.baseMapStyle}
+                            </Label>
                             <Select
-                                trigger="Base map style"
+                                trigger={t.options.optionDrawers.baseMapStyle}
                                 options={{
                                     voyager: "CARTO Voyager",
                                     light: "CARTO Light",
@@ -236,7 +263,12 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 }
                             />
                             <div className="flex flex-col items-center gap-2">
-                                <Label>Thunderforest API Key</Label>
+                                <Label>
+                                    {
+                                        t.options.optionDrawers
+                                            .thunderforestApiKey
+                                    }
+                                </Label>
                                 <Input
                                     type="text"
                                     value={$thunderforestApiKey}
@@ -244,33 +276,55 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                     onChange={(e) =>
                                         thunderforestApiKey.set(e.target.value)
                                     }
-                                    placeholder="Enter your Thunderforest API key"
+                                    placeholder={
+                                        t.options.optionDrawers
+                                            .thunderforestApiKeyPlaceholder
+                                    }
                                 />
                                 <p className="text-xs text-gray-500">
-                                    Needed for Thunderforest map styles. Create
-                                    a key{" "}
+                                    {
+                                        t.options.optionDrawers
+                                            .thunderforestHelpBefore
+                                    }{" "}
                                     <a
                                         href="https://manage.thunderforest.com/users/sign_up?price=hobby-project-usd"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="text-blue-500 cursor-pointer"
                                     >
-                                        here.
+                                        {
+                                            t.options.optionDrawers
+                                                .thunderforestHelpLink
+                                        }
                                     </a>{" "}
-                                    Don&apos;t worry, it&apos;s free.
+                                    {
+                                        t.options.optionDrawers
+                                            .thunderforestHelpAfter
+                                    }
                                 </p>
                             </div>
                             <Separator className="bg-slate-300 w-[280px]" />
-                            <Label>Overpass API Host</Label>
+                            <Label>
+                                {t.options.optionDrawers.overpassApiHost}
+                            </Label>
                             <Select
-                                trigger="Overpass API host"
+                                trigger={
+                                    t.options.optionDrawers
+                                        .overpassApiHostTrigger
+                                }
                                 options={{
                                     ...Object.fromEntries(
                                         Object.entries(OVERPASS_HOSTS).map(
-                                            ([label, url]) => [url, label],
+                                            ([label, url]) => [
+                                                url,
+                                                t.options.optionDrawers
+                                                    .overpassHostLabels[url] ??
+                                                    label,
+                                            ],
                                         ),
                                     ),
-                                    custom: "Custom URL",
+                                    custom: t.options.optionDrawers
+                                        .overpassCustomUrl,
                                 }}
                                 value={$overpassHost}
                                 onValueChange={(v) =>
@@ -293,22 +347,27 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             )}
                             <p className="text-xs text-gray-500 text-center">
                                 {$overpassHost === "custom"
-                                    ? "The other hosts will be used as fallbacks if this one fails."
-                                    : "The remaining hosts will be tried as fallbacks if the selected one fails."}
+                                    ? t.options.optionDrawers
+                                          .overpassCustomFallbackNote
+                                    : t.options.optionDrawers
+                                          .overpassFallbackNote}
                             </p>
                             <Separator className="bg-slate-300 w-[280px]" />
-                            <Label>Permanent Map Overlay</Label>
+                            <Label>
+                                {t.options.optionDrawers.permanentMapOverlay}
+                            </Label>
                             <div className="flex flex-row max-[330px]:flex-col gap-4">
                                 <Button
                                     onClick={() => permanentOverlay.set(null)}
                                 >
-                                    Remove
+                                    {t.options.optionDrawers.removeOverlay}
                                 </Button>
                                 <Button
                                     onClick={async () => {
                                         if (!navigator || !navigator.clipboard)
                                             return toast.error(
-                                                "Clipboard not supported",
+                                                getMessages().options.toasts
+                                                    .clipboardNotSupported,
                                             );
 
                                         try {
@@ -319,18 +378,23 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                             permanentOverlay.set(geojson);
                                         } catch (e) {
                                             toast.error(
-                                                `Invalid GeoJSON overlay: ${e}`,
+                                                getMessages().options.toasts.invalidOverlay(
+                                                    e,
+                                                ),
                                             );
                                         }
                                     }}
                                 >
-                                    Paste GeoJSON
+                                    {t.options.optionDrawers.pasteGeoJSON}
                                 </Button>
                             </div>
                             <Separator className="bg-slate-300 w-[280px]" />
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Animate map movements?
+                                    {
+                                        t.options.optionDrawers
+                                            .animateMapMovements
+                                    }
                                 </label>
                                 <Checkbox
                                     checked={$animateMapMovements}
@@ -343,7 +407,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Enable planning mode?
+                                    {t.options.optionDrawers.enablePlanningMode}
                                 </label>
                                 <Checkbox
                                     checked={$planningMode}
@@ -371,7 +435,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Auto save?
+                                    {t.options.optionDrawers.autoSave}
                                 </label>
                                 <Checkbox
                                     checked={$autoSave}
@@ -382,7 +446,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Auto zoom?
+                                    {t.options.optionDrawers.autoZoom}
                                 </label>
                                 <Checkbox
                                     checked={$autoZoom}
@@ -393,7 +457,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Follow Me (GPS)?
+                                    {t.options.optionDrawers.followMe}
                                 </label>
                                 <Checkbox
                                     checked={$followMe}
@@ -404,7 +468,10 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Default to custom questions?
+                                    {
+                                        t.options.optionDrawers
+                                            .defaultToCustomQuestions
+                                    }
                                 </label>
                                 <Checkbox
                                     checked={$defaultCustomQuestions}
@@ -417,7 +484,10 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Allow Google Plus codes?
+                                    {
+                                        t.options.optionDrawers
+                                            .allowGooglePlusCodes
+                                    }
                                 </label>
                                 <Checkbox
                                     checked={$allowGooglePlusCodes}
@@ -430,7 +500,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                             </div>
                             <div className="flex flex-row items-center gap-2">
                                 <label className="text-2xl font-semibold font-poppins">
-                                    Hider mode?
+                                    {t.options.optionDrawers.hiderMode}
                                 </label>
                                 <Checkbox
                                     checked={!!$hiderMode}
@@ -481,7 +551,10 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                                 );
                                             }
                                         }}
-                                        label="Hider Location"
+                                        label={
+                                            t.options.optionDrawers
+                                                .hiderLocation
+                                        }
                                     />
                                     {!autoSave && (
                                         <SidebarMenuItem>
@@ -489,7 +562,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                                 className="bg-blue-600 p-2 rounded-md font-semibold font-poppins transition-shadow duration-500 mt-2"
                                                 onClick={save}
                                             >
-                                                Save
+                                                {t.common.save}
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>
                                     )}

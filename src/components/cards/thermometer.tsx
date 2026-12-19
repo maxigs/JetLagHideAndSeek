@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LatitudeLongitude } from "@/components/LatLngPicker";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useT } from "@/i18n";
 import { defaultUnit } from "@/lib/context";
 import {
     hiderMode,
@@ -34,11 +35,12 @@ export const ThermometerQuestionComponent = ({
     const $hiderMode = useStore(hiderMode);
     const $questions = useStore(questions);
     const $isLoading = useStore(isLoading);
+    const t = useT();
 
     const $defaultUnit = useStore(defaultUnit);
     const DISTANCE_UNIT = $defaultUnit ?? "miles";
 
-    const label = `Thermometer
+    const label = `${t.questions.titles.thermometer}
     ${
         $questions
             .filter((q) => q.id === "thermometer")
@@ -74,10 +76,10 @@ export const ThermometerQuestionComponent = ({
 
     const unitLabel =
         DISTANCE_UNIT === "meters"
-            ? "Meters"
+            ? t.questions.thermometer.unitMeters
             : DISTANCE_UNIT === "kilometers"
-              ? "KM"
-              : "Miles";
+              ? t.questions.thermometer.unitKilometers
+              : t.questions.thermometer.unitMiles;
 
     return (
         <QuestionCard
@@ -97,7 +99,7 @@ export const ThermometerQuestionComponent = ({
             <LatitudeLongitude
                 latitude={data.latA}
                 longitude={data.lngA}
-                label="Start"
+                label={t.questions.thermometer.start}
                 colorName={data.colorA}
                 onChange={(lat, lng) => {
                     if (lat !== null) data.latA = lat;
@@ -110,7 +112,7 @@ export const ThermometerQuestionComponent = ({
             <LatitudeLongitude
                 latitude={data.latB}
                 longitude={data.lngB}
-                label="End"
+                label={t.questions.thermometer.end}
                 colorName={data.colorB}
                 onChange={(lat, lng) => {
                     if (lat !== null) data.latB = lat;
@@ -122,7 +124,7 @@ export const ThermometerQuestionComponent = ({
 
             {distance !== null && (
                 <div className="px-2 text-sm text-muted-foreground">
-                    Distance:{" "}
+                    {t.questions.thermometer.distance}{" "}
                     <span className="font-medium text-foreground">
                         {distance.toFixed(3)} {unitLabel}
                     </span>
@@ -136,7 +138,7 @@ export const ThermometerQuestionComponent = ({
                         $isLoading && "text-muted-foreground",
                     )}
                 >
-                    Result
+                    {t.questions.result}
                 </Label>
                 <ToggleGroup
                     className="grow"
@@ -148,9 +150,11 @@ export const ThermometerQuestionComponent = ({
                     disabled={!!$hiderMode || !data.drag || $isLoading}
                 >
                     <ToggleGroupItem color="red" value="colder">
-                        Colder
+                        {t.questions.thermometer.colder}
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="warmer">Warmer</ToggleGroupItem>
+                    <ToggleGroupItem value="warmer">
+                        {t.questions.thermometer.warmer}
+                    </ToggleGroupItem>
                 </ToggleGroup>
             </div>
         </QuestionCard>

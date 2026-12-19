@@ -12,6 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { useT } from "@/i18n";
 import { customInitPreference } from "@/lib/context";
 
 type Props = {
@@ -30,6 +31,7 @@ export const CustomInitDialog: React.FC<Props> = ({
     checkboxId = "remember-custom-init",
 }) => {
     useStore(customInitPreference);
+    const t = useT();
     const [remember, setRemember] = useState(false);
 
     const handleBlank = async () => {
@@ -45,10 +47,11 @@ export const CustomInitDialog: React.FC<Props> = ({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>New Custom Question</DialogTitle>
+                    <DialogTitle>
+                        {t.options.customInitDialog.title}
+                    </DialogTitle>
                     <DialogDescription>
-                        Do you want the new question to start blank, or copy
-                        what the current question contains?
+                        {t.options.customInitDialog.description}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center gap-2">
@@ -58,14 +61,16 @@ export const CustomInitDialog: React.FC<Props> = ({
                         onCheckedChange={(c) => setRemember(Boolean(c))}
                     />
                     <label htmlFor={checkboxId} className="text-sm">
-                        Remember my choice
+                        {t.options.customInitDialog.remember}
                     </label>
                 </div>
                 <DialogFooter>
                     <Button variant="secondary" onClick={handleBlank}>
-                        Start blank
+                        {t.options.customInitDialog.startBlank}
                     </Button>
-                    <Button onClick={handlePrefill}>Copy from current</Button>
+                    <Button onClick={handlePrefill}>
+                        {t.options.customInitDialog.copyFromCurrent}
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

@@ -1,6 +1,8 @@
 import type { Feature, FeatureCollection, GeoJSON, Point } from "geojson";
 import Papa from "papaparse";
 
+import { getMessages } from "@/i18n";
+
 import type {
     CustomStation,
     StationPlace,
@@ -15,7 +17,9 @@ function parseCSV(text: string): CustomStation[] {
     });
 
     if (errors.length > 0) {
-        throw new Error(`CSV parse error: ${errors[0].message}`);
+        throw new Error(
+            getMessages().api.importers.csvParseError(errors[0].message),
+        );
     }
 
     const firstRow = data[0] ?? {};
@@ -32,16 +36,9 @@ function parseCSV(text: string): CustomStation[] {
         ["id", "station_id", "osm_id"].includes(h),
     );
 
-    if (!latKey)
-        throw new Error("CSV missing required 'lat' or 'latitude' column");
-    if (!lngKey)
-        throw new Error(
-            "CSV missing required 'lng', 'lon', 'long', or 'longitude' column",
-        );
-    if (!nameKey)
-        throw new Error(
-            "CSV missing required 'name', 'title', 'station', or 'label' column",
-        );
+    if (!latKey) throw new Error(getMessages().api.importers.csvMissingLat);
+    if (!lngKey) throw new Error(getMessages().api.importers.csvMissingLng);
+    if (!nameKey) throw new Error(getMessages().api.importers.csvMissingName);
 
     const stations: CustomStation[] = [];
     for (const row of data) {

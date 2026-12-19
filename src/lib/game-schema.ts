@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 
+import { getMessages } from "@/i18n";
 import { questionsSchema, unitsSchema } from "@/maps/schema";
 
 /** Upper bound for a game's JSON text (links, files, fetched URLs) */
@@ -166,7 +167,7 @@ export type GameFile = z.infer<typeof gameFileSchema>;
 /** Parse a game's JSON text; throws with a readable message when invalid */
 export const parseGameFile = (json: string): GameFile => {
     if (json.length > MAX_GAME_TEXT_LENGTH) {
-        throw new Error("The game data is too large (over 20 MB).");
+        throw new Error(getMessages().options.toasts.dataTooLarge);
     }
     // Reject prototype keys while parsing: zod would turn a "__proto__" key
     // into the prototype of the copied object instead of keeping it as a key

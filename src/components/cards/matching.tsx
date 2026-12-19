@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar-l";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { translateSchema, useT } from "@/i18n";
 import {
     customInitPreference,
     displayHidingZones,
@@ -54,12 +55,13 @@ export const MatchingQuestionComponent = ({
     const $displayHidingZones = useStore(displayHidingZones);
     const $drawingQuestionKey = useStore(drawingQuestionKey);
     const $isLoading = useStore(isLoading);
+    const t = useT();
     const $customInitPref = useStore(customInitPreference);
     const [customDialogOpen, setCustomDialogOpen] = React.useState(false);
     const [pendingCustomType, setPendingCustomType] = React.useState<
         "custom-zone" | "custom-points" | null
     >(null);
-    const label = `Matching
+    const label = `${t.questions.titles.matching}
     ${
         $questions
             .filter((q) => q.id === "matching")
@@ -76,17 +78,17 @@ export const MatchingQuestionComponent = ({
                 <>
                     <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                         <Select
-                            trigger="OSM Zone"
+                            trigger={t.questions.osmZone.trigger}
                             options={{
-                                2: "OSM Zone 2 (Country)",
-                                3: "OSM Zone 3 (region in Japan)",
-                                4: "OSM Zone 4 (prefecture in Japan)",
-                                5: "OSM Zone 5",
-                                6: "OSM Zone 6",
-                                7: "OSM Zone 7",
-                                8: "OSM Zone 8",
-                                9: "OSM Zone 9",
-                                10: "OSM Zone 10",
+                                2: t.questions.osmZone.level(2),
+                                3: t.questions.osmZone.level(3),
+                                4: t.questions.osmZone.level(4),
+                                5: t.questions.osmZone.level(5),
+                                6: t.questions.osmZone.level(6),
+                                7: t.questions.osmZone.level(7),
+                                8: t.questions.osmZone.level(8),
+                                9: t.questions.osmZone.level(9),
+                                10: t.questions.osmZone.level(10),
                             }}
                             value={data.cat.adminLevel.toString()}
                             onValueChange={(value) =>
@@ -100,9 +102,7 @@ export const MatchingQuestionComponent = ({
                     </SidebarMenuItem>
                     {data.type === "letter-zone" && (
                         <span className="px-2 text-center text-orange-500">
-                            Warning: The zone data has been simplified by
-                            &plusmn;360 feet (100 meters) in order for the
-                            browser to not crash.
+                            {t.questions.matching.letterZoneWarning}
                         </span>
                     )}
                 </>
@@ -111,10 +111,7 @@ export const MatchingQuestionComponent = ({
         case "same-train-line":
             questionSpecific = (
                 <span className="px-2 text-center text-orange-500">
-                    Warning: The train line data is based on OpenStreetMap and
-                    may have fewer train stations than expected. If you are
-                    using this tool, ensure that the other players are also
-                    using this tool.
+                    {t.questions.matching.trainLineWarning}
                 </span>
             );
             break;
@@ -131,8 +128,7 @@ export const MatchingQuestionComponent = ({
         case "park":
             questionSpecific = (
                 <span className="px-2 text-center text-orange-500">
-                    This question will only influence the map when you click on
-                    a hiding zone in the hiding zone sidebar.
+                    {t.questions.onlyOnHidingZoneClick}
                 </span>
             );
             break;
@@ -142,9 +138,9 @@ export const MatchingQuestionComponent = ({
                 questionSpecific = (
                     <>
                         <p className="px-2 mb-1 text-center text-orange-500">
-                            To modify the matching{" "}
-                            {data.type === "custom-zone" ? "zones" : "points"},
-                            enable it:
+                            {t.questions.matching.modifyCustom(
+                                data.type === "custom-zone",
+                            )}
                             <Checkbox
                                 className="mx-1 my-1"
                                 checked={$drawingQuestionKey === questionKey}
@@ -157,7 +153,7 @@ export const MatchingQuestionComponent = ({
                                 }}
                                 disabled={$isLoading}
                             />
-                            and use the buttons at the bottom left of the map.
+                            {t.questions.enableDrawingSuffix}
                         </p>
                         <div className="flex justify-center mb-2">
                             <PresetsDialog
@@ -192,10 +188,10 @@ export const MatchingQuestionComponent = ({
                     if (!pendingCustomType) return;
                     if (pendingCustomType === "custom-zone") {
                         (data as any).geo = undefined;
-                        toast.info("Please draw the zone on the map.");
+                        toast.info(t.questions.matching.drawZone);
                     } else {
                         (data as any).geo = [];
-                        toast.info("Please draw the points on the map.");
+                        toast.info(t.questions.matching.drawPoints);
                     }
                     data.type = pendingCustomType;
                     questionModified();
@@ -225,7 +221,7 @@ export const MatchingQuestionComponent = ({
                             (data as any).geo = await findMatchingPlaces(data);
                         } else {
                             (data as any).geo = [];
-                            toast.info("Please draw the points on the map.");
+                            toast.info(t.questions.matching.drawPoints);
                         }
                     }
                     data.type = pendingCustomType;
@@ -235,22 +231,28 @@ export const MatchingQuestionComponent = ({
             />
             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                 <Select
-                    trigger="Matching Type"
+                    trigger={t.questions.matching.type}
                     options={Object.fromEntries(
                         matchingQuestionSchema.options
                             .filter((x) => x.description === NO_GROUP)
                             .flatMap((x) =>
                                 determineUnionizedStrings(x.shape.type),
                             )
-                            .map((x) => [x.value, x.description]),
+                            .map((x) => [
+                                x.value,
+                                translateSchema(t, x.description),
+                            ]),
                     )}
                     groups={matchingQuestionSchema.options
                         .filter((x) => x.description !== NO_GROUP)
                         .map((x) => [
-                            x.description,
+                            translateSchema(t, x.description),
                             Object.fromEntries(
                                 determineUnionizedStrings(x.shape.type).map(
-                                    (x) => [x.value, x.description],
+                                    (x) => [
+                                        x.value,
+                                        translateSchema(t, x.description),
+                                    ],
                                 ),
                             ),
                         ])
@@ -295,14 +297,10 @@ export const MatchingQuestionComponent = ({
                             if ($customInitPref === "blank") {
                                 if (value === "custom-zone") {
                                     (data as any).geo = undefined;
-                                    toast.info(
-                                        "Please draw the zone on the map.",
-                                    );
+                                    toast.info(t.questions.matching.drawZone);
                                 } else {
                                     (data as any).geo = [];
-                                    toast.info(
-                                        "Please draw the points on the map.",
-                                    );
+                                    toast.info(t.questions.matching.drawPoints);
                                 }
                             } else if ($customInitPref === "prefill") {
                                 if (value === "custom-zone") {
@@ -329,7 +327,7 @@ export const MatchingQuestionComponent = ({
                                     } else {
                                         (data as any).geo = [];
                                         toast.info(
-                                            "Please draw the points on the map.",
+                                            t.questions.matching.drawPoints,
                                         );
                                     }
                                 }
@@ -388,7 +386,7 @@ export const MatchingQuestionComponent = ({
                         data.type === "same-length-station" && "text-center",
                     )}
                 >
-                    Result
+                    {t.questions.result}
                 </Label>
                 {data.type === "same-length-station" ? (
                     <ToggleGroup
@@ -422,10 +420,14 @@ export const MatchingQuestionComponent = ({
                         disabled={!!$hiderMode || !data.drag || $isLoading}
                     >
                         <ToggleGroupItem value="shorter">
-                            Shorter
+                            {t.questions.matching.shorter}
                         </ToggleGroupItem>
-                        <ToggleGroupItem value="same">Same</ToggleGroupItem>
-                        <ToggleGroupItem value="longer">Longer</ToggleGroupItem>
+                        <ToggleGroupItem value="same">
+                            {t.questions.matching.same}
+                        </ToggleGroupItem>
+                        <ToggleGroupItem value="longer">
+                            {t.questions.matching.longer}
+                        </ToggleGroupItem>
                     </ToggleGroup>
                 ) : (
                     <ToggleGroup
@@ -442,9 +444,11 @@ export const MatchingQuestionComponent = ({
                         disabled={!!$hiderMode || !data.drag || $isLoading}
                     >
                         <ToggleGroupItem value="different">
-                            Different
+                            {t.questions.matching.different}
                         </ToggleGroupItem>
-                        <ToggleGroupItem value="same">Same</ToggleGroupItem>
+                        <ToggleGroupItem value="same">
+                            {t.questions.matching.same}
+                        </ToggleGroupItem>
                     </ToggleGroup>
                 )}
             </div>

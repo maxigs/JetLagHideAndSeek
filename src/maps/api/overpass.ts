@@ -4,6 +4,7 @@ import _ from "lodash";
 import osmtogeojson from "osmtogeojson";
 import { toast } from "react-toastify";
 
+import { getMessages } from "@/i18n";
 import {
     additionalMapGeoLocations,
     mapGeoLocation,
@@ -131,12 +132,9 @@ export const getOverpassData = async (
         }
     }
 
-    toast.error(
-        `Could not load data from Overpass (${lastError}). Try again later or choose another Overpass API host in the options.`,
-        {
-            toastId: "overpass-error",
-        },
-    );
+    toast.error(getMessages().api.overpass.loadFailed(lastError), {
+        toastId: "overpass-error",
+    });
     throw new OverpassLoadError(lastError);
 };
 
@@ -153,7 +151,7 @@ export const determineGeoJSON = async (
     const query = `[out:json];${osmType}(${osmId});out geom;`;
     const data = await getOverpassData(
         query,
-        "Loading map data...",
+        getMessages().api.overpass.loadingMapData,
         CacheType.PERMANENT_CACHE,
     );
     const geo = osmtogeojson(data);
@@ -167,7 +165,7 @@ export const determineGeoJSON = async (
 
 export const findTentacleLocations = async (
     question: TentacleLocationQuery,
-    text: string = "Determining tentacle locations...",
+    text: string = getMessages().api.overpass.determiningTentacleLocations,
 ) => {
     const query = `
 [out:json][timeout:25];
@@ -222,7 +220,10 @@ is_in(${latitude}, ${longitude})->.a;
 rel(pivot.a)["admin_level"="${adminLevel}"];
 out geom;
     `;
-    const data = await getOverpassData(query, "Determining matching zone...");
+    const data = await getOverpassData(
+        query,
+        getMessages().api.overpass.determiningMatchingZone,
+    );
     const geo = osmtogeojson(data);
     return geo.features?.[0];
 };
@@ -230,7 +231,7 @@ out geom;
 export const fetchCoastline = async () => {
     const response = await cacheFetch(
         `${import.meta.env.BASE_URL.replace(/\/$/, "")}/coastline50.geojson`,
-        "Fetching coastline data...",
+        getMessages().api.overpass.fetchingCoastline,
         CacheType.PERMANENT_CACHE,
     );
     const data = await response.json();
@@ -245,7 +246,10 @@ node(${nodeId});
 wr(bn);
 out tags;
 `;
-    const tagData = await getOverpassData(tagQuery, "Finding train line...");
+    const tagData = await getOverpassData(
+        tagQuery,
+        getMessages().api.overpass.findingTrainLine,
+    );
     const query = `
 [out:json];
 (
@@ -269,7 +273,10 @@ ${tagData.elements
 );
 out geom;
 `;
-    const data = await getOverpassData(query, "Finding train lines...");
+    const data = await getOverpassData(
+        query,
+        getMessages().api.overpass.findingTrainLines,
+    );
     const geoJSON = osmtogeojson(data);
     const nodes: number[] = [];
     geoJSON.features.forEach((feature: any) => {
@@ -414,11 +421,9 @@ export const findPlacesSpecificInZone = async (
     const locations = (
         await findPlacesInZone(
             location,
-            `Finding ${
-                location === '["brand:wikidata"="Q38076"]'
-                    ? "McDonald's"
-                    : "7-Elevens"
-            }...`,
+            location === '["brand:wikidata"="Q38076"]'
+                ? getMessages().api.overpass.findingMcDonalds
+                : getMessages().api.overpass.findingSevenElevens,
         )
     ).elements;
     return turf.featureCollection(
@@ -445,7 +450,7 @@ export const nearestToQuestion = async (
                 unit: "miles",
                 locationType: question.type,
             },
-            "Finding matching locations...",
+            getMessages().api.overpass.findingMatchingLocations,
         );
         radius += 30;
     }

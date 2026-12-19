@@ -6,6 +6,7 @@ import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { toast } from "react-toastify";
 import { type z, ZodError } from "zod";
 
+import { getMessages } from "@/i18n";
 import {
     additionalMapGeoLocations,
     customPresets,
@@ -68,14 +69,16 @@ const mergePresets = (incoming: z.infer<typeof presetSchema>[]) => {
         const id = p.id ?? newPresetId();
         byId.set(id, {
             id,
-            name: p.name ?? "Imported preset",
+            name:
+                p.name ??
+                getMessages().options.optionDrawers.importedPresetName,
             type: p.type ?? "custom",
             data: p.data,
             createdAt: p.createdAt ?? new Date().toISOString(),
         });
     }
     customPresets.set([...byId.values()]);
-    toast.info(`Imported ${incoming.length} preset(s)`);
+    toast.info(getMessages().options.toasts.presetsImported(incoming.length));
 };
 
 /** Put a validated game into state (and so into localStorage) */
@@ -139,11 +142,13 @@ export const loadHidingZone = (json: string): boolean => {
     try {
         game = parseGameFile(json);
     } catch (e) {
-        toast.error(`Invalid hiding zone settings: ${describeError(e)}`);
+        toast.error(
+            getMessages().options.toasts.invalidHidingZone(describeError(e)),
+        );
         return false;
     }
     applyGame(game);
-    toast.success("Hiding zone loaded successfully", {
+    toast.success(getMessages().options.toasts.hidingZoneLoaded, {
         autoClose: 2000,
     });
     return true;
@@ -165,12 +170,12 @@ export const saveToFile = () => {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        toast.success("Hiding zone saved to file", {
+        toast.success(getMessages().options.toasts.savedToFile, {
             autoClose: 2000,
         });
     } catch (e) {
         console.error("Failed to save file:", e);
-        toast.error(`Failed to save file: ${e}`);
+        toast.error(getMessages().options.toasts.saveFileFailed(e));
     }
 };
 
@@ -190,6 +195,7 @@ export const loadGameFromUrlParams = async () => {
     const compressed = params.get(HIDING_ZONE_COMPRESSED_URL_PARAM);
     const pastebinId = params.get(PASTEBIN_URL_PARAM);
     const fetchUrl = params.get(FETCH_URL_PARAM);
+    const toasts = () => getMessages().options.toasts;
 
     try {
         if (legacy !== null) {
@@ -198,9 +204,7 @@ export const loadGameFromUrlParams = async () => {
             if (loadHidingZone(await decompress(compressed))) clearUrlParams();
         } else if (pastebinId !== null) {
             // Old links from the removed Pastebin sharing
-            toast.error(
-                "Pastebin links are no longer supported. Ask for a new link or the game file.",
-            );
+            toast.error(toasts().pastebinRemoved);
             clearUrlParams();
         } else if (fetchUrl !== null) {
             let data: string;
@@ -214,23 +218,23 @@ export const loadGameFromUrlParams = async () => {
                 data = await readResponseText(response);
             } catch (error) {
                 toast.error(
-                    `Failed to load from ${fetchUrl}: ${describeError(error)}`,
+                    toasts().urlLoadFailed(fetchUrl, describeError(error)),
                 );
                 return;
             }
             if (loadHidingZone(data)) {
                 clearUrlParams();
-                toast.success(`Successfully loaded data from ${fetchUrl}`);
+                toast.success(toasts().urlLoaded(fetchUrl));
             }
         }
     } catch (error) {
-        toast.error(`Invalid hiding zone settings: ${describeError(error)}`);
+        toast.error(toasts().invalidHidingZone(describeError(error)));
     }
 };
 
 export const loadFromFile = (file: File) => {
     if (file.size > MAX_GAME_TEXT_LENGTH) {
-        toast.error("The game data is too large (over 20 MB).");
+        toast.error(getMessages().options.toasts.dataTooLarge);
         return;
     }
     const reader = new FileReader();
@@ -239,11 +243,11 @@ export const loadFromFile = (file: File) => {
         if (typeof result === "string") {
             loadHidingZone(result);
         } else {
-            toast.error("Failed to read file");
+            toast.error(getMessages().options.toasts.readFileFailed);
         }
     };
     reader.onerror = () => {
-        toast.error("Failed to read file");
+        toast.error(getMessages().options.toasts.readFileFailed);
     };
     reader.readAsText(file);
 };
@@ -255,7 +259,7 @@ export const shareHidingZone = async () => {
         compressedData = await compress(hidingZoneString);
     } catch (error) {
         console.error("Compression failed:", error);
-        toast.error("Failed to prepare data for sharing");
+        toast.error(getMessages().options.toasts.sharePrepareFailed);
         return;
     }
 
@@ -264,7 +268,7 @@ export const shareHidingZone = async () => {
 
     // Too long for a link: share the game as a file instead
     if (shareUrl.length > 2000) {
-        toast.info("Data is too large for a URL — saving to file instead.");
+        toast.info(getMessages().options.toasts.tooLargeForUrl);
         saveToFile();
         return;
     }
@@ -274,13 +278,13 @@ export const shareHidingZone = async () => {
         console.log(`result ${result}`);
         if (result === false) {
             return toast.error(
-                `Clipboard not supported. Try manually copying/pasting: ${shareUrl}`,
+                getMessages().options.toasts.clipboardManualCopy(shareUrl),
                 { className: "p-0 w-[1000px]" },
             );
         }
 
         if (result === "clipboard") {
-            toast.success("Hiding zone URL copied to clipboard", {
+            toast.success(getMessages().options.toasts.urlCopied, {
                 autoClose: 2000,
             });
         }

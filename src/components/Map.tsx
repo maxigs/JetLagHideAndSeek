@@ -5,10 +5,11 @@ import "leaflet-contextmenu";
 import { useStore } from "@nanostores/react";
 import * as turf from "@turf/turf";
 import L from "leaflet";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { Fragment, useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { MapContainer, ScaleControl, TileLayer } from "react-leaflet";
 import { toast } from "react-toastify";
 
+import { getMessages, type Messages, useLanguage, useT } from "@/i18n";
 import {
     additionalMapGeoLocations,
     addQuestion,
@@ -39,12 +40,30 @@ import { LeafletFullScreenButton } from "./LeafletFullScreenButton";
 import { MapPrint } from "./MapPrint";
 import { PolygonDraw } from "./PolygonDraw";
 
-const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
+const CARTO_ATTRIBUTION =
+    '&copy; <a href="https://carto.com/attributions">CARTO</a>';
+const THUNDERFOREST_ATTRIBUTION =
+    '&copy; <a href="http://www.thunderforest.com/">Thunderforest</a>';
+
+const attribution = (t: Messages, provider?: string) =>
+    [
+        t.map.map.attribution.osmContributors,
+        provider,
+        t.map.map.attribution.poweredBy,
+    ]
+        .filter(Boolean)
+        .join("; ");
+
+const getTileLayer = (
+    tileLayer: string,
+    thunderforestApiKey: string,
+    t: Messages,
+) => {
     switch (tileLayer) {
         case "light":
             return (
                 <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; &copy; <a href="https://carto.com/attributions">CARTO</a>; Powered by Esri and Turf.js'
+                    attribution={attribution(t, CARTO_ATTRIBUTION)}
                     url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_2hdi_1_0b36dd202687c7d7c2b90861"
                     subdomains="abcd"
                     maxZoom={20} // This technically should be 6, but once the ratelimiting starts this can take over
@@ -56,7 +75,7 @@ const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
         case "dark":
             return (
                 <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; &copy; <a href="https://carto.com/attributions">CARTO</a>; Powered by Esri and Turf.js'
+                    attribution={attribution(t, CARTO_ATTRIBUTION)}
                     url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_2hdi_1_0b36dd202687c7d7c2b90861"
                     subdomains="abcd"
                     maxZoom={20} // This technically should be 6, but once the ratelimiting starts this can take over
@@ -70,7 +89,7 @@ const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
                 return (
                     <TileLayer
                         url={`https://tile.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=${thunderforestApiKey}`}
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; &copy; <a href="http://www.thunderforest.com/">Thunderforest</a>; Powered by Esri and Turf.js'
+                        attribution={attribution(t, THUNDERFOREST_ATTRIBUTION)}
                         maxZoom={22}
                         minZoom={2}
                         noWrap
@@ -83,7 +102,7 @@ const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
                 return (
                     <TileLayer
                         url={`https://tile.thunderforest.com/neighbourhood/{z}/{x}/{y}.png?apikey=${thunderforestApiKey}`}
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; &copy; <a href="http://www.thunderforest.com/">Thunderforest</a>; Powered by Esri and Turf.js'
+                        attribution={attribution(t, THUNDERFOREST_ATTRIBUTION)}
                         maxZoom={22}
                         minZoom={2}
                         noWrap
@@ -94,7 +113,7 @@ const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
         case "osmcarto":
             return (
                 <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; Powered by Esri and Turf.js'
+                    attribution={attribution(t)}
                     url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
                     maxZoom={19}
                     minZoom={2}
@@ -105,7 +124,7 @@ const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
 
     return (
         <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; &copy; <a href="https://carto.com/attributions">CARTO</a>; Powered by Esri and Turf.js'
+            attribution={attribution(t, CARTO_ATTRIBUTION)}
             url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_2hdi_1_0b36dd202687c7d7c2b90861"
             subdomains="abcd"
             maxZoom={20} // This technically should be 6, but once the ratelimiting starts this can take over
@@ -113,6 +132,127 @@ const getTileLayer = (tileLayer: string, thunderforestApiKey: string) => {
             noWrap
         />
     );
+};
+
+/** Rebuilt when the language changes, since leaflet-contextmenu keeps its own item list. */
+const buildContextMenuItems = () => {
+    const m = getMessages().map.map.contextMenu;
+
+    return [
+        {
+            text: m.addRadius,
+            callback: (e: any) =>
+                addQuestion({
+                    id: "radius",
+                    data: {
+                        lat: e.latlng.lat,
+                        lng: e.latlng.lng,
+                    },
+                }),
+        },
+        {
+            text: m.addThermometer,
+            callback: (e: any) => {
+                const destination = turf.destination(
+                    [e.latlng.lng, e.latlng.lat],
+                    5,
+                    90,
+                    {
+                        units: "miles",
+                    },
+                );
+
+                addQuestion({
+                    id: "thermometer",
+                    data: {
+                        latA: e.latlng.lat,
+                        lngA: e.latlng.lng,
+                        latB: destination.geometry.coordinates[1],
+                        lngB: destination.geometry.coordinates[0],
+                    },
+                });
+            },
+        },
+        {
+            text: m.addTentacles,
+            callback: (e: any) => {
+                addQuestion({
+                    id: "tentacles",
+                    data: {
+                        lat: e.latlng.lat,
+                        lng: e.latlng.lng,
+                    },
+                });
+            },
+        },
+        {
+            text: m.addMatching,
+            callback: (e: any) => {
+                addQuestion({
+                    id: "matching",
+                    data: {
+                        lat: e.latlng.lat,
+                        lng: e.latlng.lng,
+                    },
+                });
+            },
+        },
+        {
+            text: m.addMeasuring,
+            callback: (e: any) => {
+                addQuestion({
+                    id: "measuring",
+                    data: {
+                        lat: e.latlng.lat,
+                        lng: e.latlng.lng,
+                    },
+                });
+            },
+        },
+        {
+            text: m.excludeCountry,
+            callback: (e: any) => {
+                addQuestion({
+                    id: "matching",
+                    data: {
+                        lat: e.latlng.lat,
+                        lng: e.latlng.lng,
+                        same: false,
+                        cat: {
+                            adminLevel: 2,
+                        },
+                        type: "zone",
+                    },
+                });
+            },
+        },
+        {
+            text: m.copyCoordinates,
+            callback: (e: any) => {
+                if (!navigator || !navigator.clipboard) {
+                    toast.error(getMessages().map.clipboard.unsupported);
+                    return;
+                }
+
+                const latitude = e.latlng.lat;
+                const longitude = e.latlng.lng;
+
+                toast.promise(
+                    navigator.clipboard.writeText(
+                        `${Math.abs(latitude)}°${latitude > 0 ? "N" : "S"}, ${Math.abs(
+                            longitude,
+                        )}°${longitude > 0 ? "E" : "W"}`,
+                    ),
+                    {
+                        pending: getMessages().map.clipboard.writing,
+                        success: getMessages().map.clipboard.copied,
+                        error: getMessages().map.clipboard.copyError,
+                    },
+                    { autoClose: 1000 },
+                );
+            },
+        },
+    ];
 };
 
 export const Map = ({ className }: { className?: string }) => {
@@ -126,6 +266,8 @@ export const Map = ({ className }: { className?: string }) => {
     const $followMe = useStore(followMe);
     const $permanentOverlay = useStore(permanentOverlay);
     const map = useStore(leafletMapContext);
+    const t = useT();
+    const $language = useLanguage();
 
     const followMeMarkerRef = useRef<L.Marker | null>(null);
     const geoWatchIdRef = useRef<number | null>(null);
@@ -156,12 +298,9 @@ export const Map = ({ className }: { className?: string }) => {
                     // Without the play area there is nothing to apply the
                     // questions to: say so instead of "no solutions"
                     console.log(error);
-                    toast.error(
-                        "Could not load the boundary of the play area, so no questions were applied. Check your connection and reload the page.",
-                        {
-                            toastId: "boundary-failed",
-                        },
-                    );
+                    toast.error(getMessages().map.map.toasts.boundaryFailed, {
+                        toastId: "boundary-failed",
+                    });
                     isLoading.set(false);
                     return;
                 }
@@ -232,7 +371,7 @@ export const Map = ({ className }: { className?: string }) => {
 
             isLoading.set(false);
             if (document.querySelectorAll(".Toastify__toast").length === 0) {
-                return toast.error("No solutions found / error occurred");
+                return toast.error(getMessages().map.map.toasts.noSolutions);
             }
         } finally {
             isLoading.set(false);
@@ -249,125 +388,11 @@ export const Map = ({ className }: { className?: string }) => {
                 // @ts-expect-error Typing doesn't update from react-contextmenu
                 contextmenu={true}
                 contextmenuWidth={140}
-                contextmenuItems={[
-                    {
-                        text: "Add Radius",
-                        callback: (e: any) =>
-                            addQuestion({
-                                id: "radius",
-                                data: {
-                                    lat: e.latlng.lat,
-                                    lng: e.latlng.lng,
-                                },
-                            }),
-                    },
-                    {
-                        text: "Add Thermometer",
-                        callback: (e: any) => {
-                            const destination = turf.destination(
-                                [e.latlng.lng, e.latlng.lat],
-                                5,
-                                90,
-                                {
-                                    units: "miles",
-                                },
-                            );
-
-                            addQuestion({
-                                id: "thermometer",
-                                data: {
-                                    latA: e.latlng.lat,
-                                    lngA: e.latlng.lng,
-                                    latB: destination.geometry.coordinates[1],
-                                    lngB: destination.geometry.coordinates[0],
-                                },
-                            });
-                        },
-                    },
-                    {
-                        text: "Add Tentacles",
-                        callback: (e: any) => {
-                            addQuestion({
-                                id: "tentacles",
-                                data: {
-                                    lat: e.latlng.lat,
-                                    lng: e.latlng.lng,
-                                },
-                            });
-                        },
-                    },
-                    {
-                        text: "Add Matching",
-                        callback: (e: any) => {
-                            addQuestion({
-                                id: "matching",
-                                data: {
-                                    lat: e.latlng.lat,
-                                    lng: e.latlng.lng,
-                                },
-                            });
-                        },
-                    },
-                    {
-                        text: "Add Measuring",
-                        callback: (e: any) => {
-                            addQuestion({
-                                id: "measuring",
-                                data: {
-                                    lat: e.latlng.lat,
-                                    lng: e.latlng.lng,
-                                },
-                            });
-                        },
-                    },
-                    {
-                        text: "Exclude Country",
-                        callback: (e: any) => {
-                            addQuestion({
-                                id: "matching",
-                                data: {
-                                    lat: e.latlng.lat,
-                                    lng: e.latlng.lng,
-                                    same: false,
-                                    cat: {
-                                        adminLevel: 2,
-                                    },
-                                    type: "zone",
-                                },
-                            });
-                        },
-                    },
-                    {
-                        text: "Copy Coordinates",
-                        callback: (e: any) => {
-                            if (!navigator || !navigator.clipboard) {
-                                toast.error(
-                                    "Clipboard API not supported in your browser",
-                                );
-                                return;
-                            }
-
-                            const latitude = e.latlng.lat;
-                            const longitude = e.latlng.lng;
-
-                            toast.promise(
-                                navigator.clipboard.writeText(
-                                    `${Math.abs(latitude)}°${latitude > 0 ? "N" : "S"}, ${Math.abs(
-                                        longitude,
-                                    )}°${longitude > 0 ? "E" : "W"}`,
-                                ),
-                                {
-                                    pending: "Writing to clipboard...",
-                                    success: "Coordinates copied!",
-                                    error: "An error occurred while copying",
-                                },
-                                { autoClose: 1000 },
-                            );
-                        },
-                    },
-                ]}
+                contextmenuItems={buildContextMenuItems()}
             >
-                {getTileLayer($baseTileLayer, $thunderforestApiKey)}
+                <Fragment key={$language}>
+                    {getTileLayer($baseTileLayer, $thunderforestApiKey, t)}
+                </Fragment>
                 <DraggableMarkers />
                 <div className="leaflet-top leaflet-right">
                     <div className="leaflet-control flex-col flex gap-2">
@@ -391,11 +416,19 @@ export const Map = ({ className }: { className?: string }) => {
             </MapContainer>
         ),
         // Re-creating the MapContainer re-mounts Leaflet: only do it when the
-        // tiles change. The start position and the rest are only read when
-        // the map is first created.
+        // tiles or language change. The start position and the rest are only
+        // read when the map is first created.
         // eslint-disable-next-line @eslint-react/exhaustive-deps
-        [map, $baseTileLayer, $thunderforestApiKey],
+        [map, $baseTileLayer, $thunderforestApiKey, $language],
     );
+
+    useEffect(() => {
+        const contextmenu = (map as any)?.contextmenu;
+        if (!contextmenu) return;
+
+        contextmenu.removeAllItems();
+        buildContextMenuItems().forEach((item) => contextmenu.addItem(item));
+    }, [map, $language]);
 
     // Effects below call the latest refreshQuestions without re-running
     // whenever it is re-created (it is a new function on every render)
@@ -485,7 +518,7 @@ export const Map = ({ className }: { className?: string }) => {
                 }
             },
             () => {
-                toast.error("Unable to access your location.");
+                toast.error(getMessages().map.map.toasts.locationUnavailable);
                 followMe.set(false);
             },
             { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
@@ -536,7 +569,7 @@ export const Map = ({ className }: { className?: string }) => {
             overlay.addTo(map);
             overlay.bringToBack();
         } catch (e) {
-            toast.error(`Failed to display GeoJSON overlay: ${e}`);
+            toast.error(getMessages().map.map.toasts.overlayFailed(String(e)));
         }
     }, [$permanentOverlay, map]);
 

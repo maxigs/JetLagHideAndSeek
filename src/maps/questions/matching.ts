@@ -10,6 +10,7 @@ import _ from "lodash";
 import osmtogeojson from "osmtogeojson";
 import { toast } from "react-toastify";
 
+import { getMessages } from "@/i18n";
 import {
     hiderMode,
     mapGeoJSON,
@@ -39,7 +40,7 @@ export const findMatchingPlaces = async (question: MatchingQuestion) => {
                 (
                     await findPlacesInZone(
                         '["aeroway"="aerodrome"]["iata"]', // Only commercial airports have IATA codes,
-                        "Finding airports...",
+                        getMessages().api.questions.findingAirports,
                     )
                 ).elements,
                 (feature: any) => feature.tags.iata,
@@ -54,7 +55,7 @@ export const findMatchingPlaces = async (question: MatchingQuestion) => {
             return (
                 await findPlacesInZone(
                     '[place=city]["population"~"^[1-9]+[0-9]{6}$"]', // The regex is faster than (if:number(t["population"])>1000000)
-                    "Finding cities...",
+                    getMessages().api.questions.findingCities,
                 )
             ).elements.map((x: any) =>
                 turf.point([
@@ -81,7 +82,9 @@ export const findMatchingPlaces = async (question: MatchingQuestion) => {
 
             const data = await findPlacesInZone(
                 `[${LOCATION_FIRST_TAG[location]}=${location}]`,
-                `Finding ${prettifyLocation(location, true).toLowerCase()}...`,
+                getMessages().api.questions.findingPlaces(
+                    prettifyLocation(location, true),
+                ),
                 "nwr",
                 "center",
                 [],
@@ -90,20 +93,19 @@ export const findMatchingPlaces = async (question: MatchingQuestion) => {
 
             if (data.remark && data.remark.startsWith("runtime error")) {
                 toast.error(
-                    `Error finding ${prettifyLocation(
-                        location,
-                        true,
-                    ).toLowerCase()}. Please enable hiding zone mode and switch to the Large Game variation of this question.`,
+                    getMessages().api.questions.errorFindingPlaces(
+                        prettifyLocation(location, true),
+                    ),
                 );
                 return [];
             }
 
             if (data.elements.length >= 1000) {
                 toast.error(
-                    `Too many ${prettifyLocation(
-                        location,
-                        true,
-                    ).toLowerCase()} found (${data.elements.length}). Please enable hiding zone mode and switch to the Large Game variation of this question.`,
+                    getMessages().api.questions.tooManyPlaces(
+                        prettifyLocation(location, true),
+                        data.elements.length,
+                    ),
                 );
                 return [];
             }
@@ -151,7 +153,7 @@ export const determineMatchingBoundary = _.memoize(
                 );
 
                 if (!boundary) {
-                    toast.error("No boundary found for this zone");
+                    toast.error(getMessages().api.questions.noBoundaryForZone);
                     throw new Error("No boundary found");
                 }
                 break;
@@ -164,7 +166,7 @@ export const determineMatchingBoundary = _.memoize(
                 );
 
                 if (!zone) {
-                    toast.error("No boundary found for this zone");
+                    toast.error(getMessages().api.questions.noBoundaryForZone);
                     throw new Error("No boundary found");
                 }
 
@@ -176,7 +178,7 @@ export const determineMatchingBoundary = _.memoize(
                     if (/^[a-zA-Z]$/.test(name[0])) {
                         englishName = name;
                     } else {
-                        toast.error("No English name found for this zone");
+                        toast.error(getMessages().api.questions.noEnglishName);
                         throw new Error("No English name");
                     }
                 }
@@ -187,7 +189,9 @@ export const determineMatchingBoundary = _.memoize(
                     osmtogeojson(
                         await findPlacesInZone(
                             `[admin_level=${question.cat.adminLevel}]["name:en"~"^${letter}.+"]`, // Regex is faster than filtering afterward
-                            `Finding zones that start with the same letter (${letter})...`,
+                            getMessages().api.questions.findingZonesSameLetter(
+                                letter,
+                            ),
                             "relation",
                             "geom",
                             [
@@ -327,7 +331,7 @@ export const hiderifyMatching = async (question: MatchingQuestion) => {
         const places = osmtogeojson(
             await findPlacesInZone(
                 "[railway=station]",
-                "Finding train stations. This may take a while. Do not press any buttons while this is processing. Don't worry, it will be cached.",
+                getMessages().api.questions.findingTrainStations,
                 "node",
             ),
         ) as FeatureCollection<Point>;

@@ -12,6 +12,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar-l";
 import { UnitSelect } from "@/components/UnitSelect";
+import { translateSchema, useT } from "@/i18n";
 import {
     drawingQuestionKey,
     hiderMode,
@@ -47,7 +48,8 @@ export const TentacleQuestionComponent = ({
     const $questions = useStore(questions);
     const $drawingQuestionKey = useStore(drawingQuestionKey);
     const $isLoading = useStore(isLoading);
-    const label = `Tentacles
+    const t = useT();
+    const label = `${t.questions.titles.tentacles}
     ${
         $questions
             .filter((q) => q.id === "tentacles")
@@ -91,24 +93,30 @@ export const TentacleQuestionComponent = ({
             </SidebarMenuItem>
             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                 <Select
-                    trigger="Location Type"
+                    trigger={t.questions.tentacles.locationType}
                     options={Object.fromEntries(
                         tentacleQuestionSchema.options
                             .filter((x) => x.description === NO_GROUP)
                             .flatMap((x) =>
                                 determineUnionizedStrings(x.shape.locationType),
                             )
-                            .map((x) => [x.value, x.description]),
+                            .map((x) => [
+                                x.value,
+                                translateSchema(t, x.description),
+                            ]),
                     )}
                     groups={Object.fromEntries(
                         tentacleQuestionSchema.options
                             .filter((x) => x.description !== NO_GROUP)
                             .map((x) => [
-                                x.description,
+                                translateSchema(t, x.description),
                                 Object.fromEntries(
                                     determineUnionizedStrings(
                                         x.shape.locationType,
-                                    ).map((x) => [x.value, x.description]),
+                                    ).map((x) => [
+                                        x.value,
+                                        translateSchema(t, x.description),
+                                    ]),
                                 ),
                             ]),
                     )}
@@ -142,7 +150,7 @@ export const TentacleQuestionComponent = ({
             {data.locationType === "custom" && data.drag && (
                 <>
                     <p className="px-2 mb-1 text-center text-orange-500">
-                        To modify tentacle locations, enable it:
+                        {t.questions.tentacles.modifyLocations}
                         <Checkbox
                             className="mx-1 my-1"
                             checked={$drawingQuestionKey === questionKey}
@@ -155,7 +163,7 @@ export const TentacleQuestionComponent = ({
                             }}
                             disabled={!data.drag || $isLoading}
                         />
-                        and use the buttons at the bottom left of the map.
+                        {t.questions.enableDrawingSuffix}
                     </p>
                     <div className="flex justify-center mb-2">
                         <PresetsDialog
@@ -229,6 +237,7 @@ const TentacleLocationSelector = ({
 }) => {
     useStore(triggerLocalRefresh);
     const $hiderMode = useStore(hiderMode);
+    const t = useT();
     const locations = use(promise);
     const [filteredFeatures, setFilteredFeatures] = useState<any[]>([]);
 
@@ -298,9 +307,9 @@ const TentacleLocationSelector = ({
 
     return (
         <Select
-            trigger="Location"
+            trigger={t.questions.tentacles.location}
             options={{
-                false: "Not Within",
+                false: t.questions.tentacles.notWithin,
                 ...mapToObj(filteredFeatures, (feature: any) => [
                     feature.properties.name,
                     feature.properties.name,

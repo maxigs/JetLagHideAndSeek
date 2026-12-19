@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar-l";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { translateSchema, useT } from "@/i18n";
 import {
     customInitPreference,
     displayHidingZones,
@@ -54,9 +55,10 @@ export const MeasuringQuestionComponent = ({
     const $displayHidingZones = useStore(displayHidingZones);
     const $drawingQuestionKey = useStore(drawingQuestionKey);
     const $isLoading = useStore(isLoading);
+    const t = useT();
     const $customInitPref = useStore(customInitPreference);
     const [customDialogOpen, setCustomDialogOpen] = React.useState(false);
-    const label = `Measuring
+    const label = `${t.questions.titles.measuring}
     ${
         $questions
             .filter((q) => q.id === "measuring")
@@ -72,17 +74,17 @@ export const MeasuringQuestionComponent = ({
                 <>
                     <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                         <Select
-                            trigger="OSM Zone"
+                            trigger={t.questions.osmZone.trigger}
                             options={{
-                                2: "OSM Zone 2 (Country)",
-                                3: "OSM Zone 3 (region in Japan)",
-                                4: "OSM Zone 4 (prefecture in Japan)",
-                                5: "OSM Zone 5",
-                                6: "OSM Zone 6",
-                                7: "OSM Zone 7",
-                                8: "OSM Zone 8",
-                                9: "OSM Zone 9",
-                                10: "OSM Zone 10",
+                                2: t.questions.osmZone.level(2),
+                                3: t.questions.osmZone.level(3),
+                                4: t.questions.osmZone.level(4),
+                                5: t.questions.osmZone.level(5),
+                                6: t.questions.osmZone.level(6),
+                                7: t.questions.osmZone.level(7),
+                                8: t.questions.osmZone.level(8),
+                                9: t.questions.osmZone.level(9),
+                                10: t.questions.osmZone.level(10),
                             }}
                             value={(
                                 (data as any).cat?.adminLevel ?? 4
@@ -131,10 +133,7 @@ export const MeasuringQuestionComponent = ({
         case "seven11":
             questionSpecific = (
                 <span className="px-2 text-center text-orange-500">
-                    This question will eliminate hiding zones that don&apos;t
-                    fit the criteria. When you click on a zone, the parts of
-                    that zone that don&apos;t satisfy the criteria will be
-                    eliminated.
+                    {t.questions.measuring.eliminatesZonesWarning}
                 </span>
             );
             break;
@@ -151,8 +150,7 @@ export const MeasuringQuestionComponent = ({
         case "park":
             questionSpecific = (
                 <span className="px-2 text-center text-orange-500">
-                    This question will only influence the map when you click on
-                    a hiding zone in the hiding zone sidebar.
+                    {t.questions.onlyOnHidingZoneClick}
                 </span>
             );
             break;
@@ -161,7 +159,7 @@ export const MeasuringQuestionComponent = ({
                 questionSpecific = (
                     <>
                         <p className="px-2 mb-1 text-center text-orange-500">
-                            To modify the measuring question, enable it:
+                            {t.questions.measuring.modifyCustom}
                             <Checkbox
                                 className="mx-1 my-1"
                                 checked={$drawingQuestionKey === questionKey}
@@ -174,7 +172,7 @@ export const MeasuringQuestionComponent = ({
                                 }}
                                 disabled={!data.drag || $isLoading}
                             />
-                            and use the buttons at the bottom left of the map.
+                            {t.questions.enableDrawingSuffix}
                         </p>
                         <div className="flex justify-center mb-2">
                             <PresetsDialog
@@ -235,22 +233,28 @@ export const MeasuringQuestionComponent = ({
             />
             <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                 <Select
-                    trigger="Measuring Type"
+                    trigger={t.questions.measuring.type}
                     options={Object.fromEntries(
                         measuringQuestionSchema.options
                             .filter((x) => x.description === NO_GROUP)
                             .flatMap((x) =>
                                 determineUnionizedStrings(x.shape.type),
                             )
-                            .map((x) => [x.value, x.description]),
+                            .map((x) => [
+                                x.value,
+                                translateSchema(t, x.description),
+                            ]),
                     )}
                     groups={measuringQuestionSchema.options
                         .filter((x) => x.description !== NO_GROUP)
                         .map((x) => [
-                            x.description,
+                            translateSchema(t, x.description),
                             Object.fromEntries(
                                 determineUnionizedStrings(x.shape.type).map(
-                                    (x) => [x.value, x.description],
+                                    (x) => [
+                                        x.value,
+                                        translateSchema(t, x.description),
+                                    ],
                                 ),
                             ),
                         ])
@@ -345,7 +349,7 @@ export const MeasuringQuestionComponent = ({
                         $isLoading && "text-muted-foreground",
                     )}
                 >
-                    Result
+                    {t.questions.result}
                 </Label>
                 <ToggleGroup
                     className="grow"
@@ -359,10 +363,10 @@ export const MeasuringQuestionComponent = ({
                     disabled={!!$hiderMode || !data.drag || $isLoading}
                 >
                     <ToggleGroupItem value="further">
-                        Hider Further
+                        {t.questions.measuring.hiderFurther}
                     </ToggleGroupItem>
                     <ToggleGroupItem value="closer">
-                        Hider Closer
+                        {t.questions.measuring.hiderCloser}
                     </ToggleGroupItem>
                 </ToggleGroup>
             </div>
@@ -372,6 +376,7 @@ export const MeasuringQuestionComponent = ({
 
 const AdminZoneNameDisplay = ({ data }: { data: MeasuringQuestion }) => {
     useStore(triggerLocalRefresh);
+    const t = useT();
 
     const adminLevel = (data as any).cat?.adminLevel ?? 4;
     const zoneInfo = use(findAdminZoneInfo(data.lat, data.lng, adminLevel));
@@ -389,14 +394,16 @@ const AdminZoneNameDisplay = ({ data }: { data: MeasuringQuestion }) => {
     if (!zoneInfo) {
         return (
             <div className="flex items-center justify-center w-full h-12 text-muted-foreground text-sm">
-                No zone found
+                {t.questions.measuring.noZoneFound}
             </div>
         );
     }
 
     return (
         <div className="flex flex-col items-center w-full h-12">
-            <Label className="text-xs text-muted-foreground">Zone</Label>
+            <Label className="text-xs text-muted-foreground">
+                {t.questions.measuring.zone}
+            </Label>
             <span className="font-medium text-sm truncate max-w-full">
                 {zoneInfo.name}
             </span>
