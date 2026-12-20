@@ -10,7 +10,22 @@ permissions:
     contents: read
 
 jobs:
+    # Lint, formatting, types and tests (pnpm check); the site is only
+    # built and deployed when they pass
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+            # The pnpm version pinned in package.json ("packageManager")
+            - run: npm install --global "$(node -p 'require("./package.json").packageManager')"
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm check
+
     build:
+        needs: check
         runs-on: ubuntu-latest
         permissions:
             contents: read
