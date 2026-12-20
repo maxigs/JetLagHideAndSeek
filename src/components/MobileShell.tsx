@@ -8,9 +8,11 @@ import {
     TrainFront,
     Users,
 } from "lucide-react";
+import { useEffect } from "react";
 
 import { MobileSheet } from "@/components/MobileSheet";
 import { QuestionMenu } from "@/components/QuestionMenu";
+import { RoomPanel } from "@/components/RoomPanel";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/i18n";
 import { isLoading } from "@/lib/context";
@@ -21,6 +23,7 @@ import {
     optionsOpen,
     questionMenuOpen,
 } from "@/lib/mobile";
+import { startRooms } from "@/lib/room";
 import { cn } from "@/lib/utils";
 
 const TABS: { id: MobileTab; icon: typeof MapIcon }[] = [
@@ -39,6 +42,9 @@ export const MobileShell = () => {
     const t = useT();
     const $tab = useStore(mobileTab);
     const $isLoading = useStore(isLoading);
+
+    // Invite links (?room=…) and rejoining the room after a reload
+    useEffect(() => startRooms(), []);
 
     return (
         <div className="md:hidden group-[.fullscreen]:hidden">
@@ -73,12 +79,7 @@ export const MobileShell = () => {
                     <h2 className="rounded-md bg-primary px-3 py-2 font-display text-2xl font-black uppercase tracking-tight text-primary-foreground">
                         {t.mobile.room.title}
                     </h2>
-                    <section className="flex flex-col gap-2 rounded-lg border bg-card p-4">
-                        <h3 className="text-lg">{t.mobile.room.roomsTitle}</h3>
-                        <p className="text-[15px] text-muted-foreground">
-                            {t.mobile.room.roomsText}
-                        </p>
-                    </section>
+                    <RoomPanel />
                     <section className="flex flex-col gap-3 rounded-lg border bg-card p-4">
                         <h3 className="text-lg">{t.mobile.room.shareTitle}</h3>
                         <p className="text-[15px] text-muted-foreground">

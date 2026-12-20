@@ -777,7 +777,7 @@ const tutorial: Messages["tutorial"] = {
         roomTab: {
             title: "Gemeinsam spielen",
             content:
-                "Im Tab „Raum“ teilst du das Spiel als Link, damit alle dieselbe Karte und dieselben Fragen sehen. Live-Spielräume kommen als Nächstes.",
+                "Im Tab „Raum“ eröffnest du einen Spielraum und lädst die anderen per Link oder QR-Code ein, oder du teilst das Spiel als Link oder Datei.",
         },
         hiderMode: {
             title: "Für die versteckte Person",

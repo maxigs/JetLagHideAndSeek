@@ -62,9 +62,61 @@ const mobile = {
     } as Record<string, string>,
     room: {
         title: "Room",
-        roomsTitle: "Game rooms",
-        roomsText:
-            "Soon you can host a room here and others join with a code. Until then, share the game as a link or file.",
+        roomsTitle: "Game room",
+        notConfigured: "Game rooms aren't set up on this site.",
+        notConfiguredHint:
+            "Whoever runs it can turn them on with their own free Firebase project (see the README). You can still share the game as a link or file below.",
+        profileTitle: "Who are you?",
+        nameLabel: "Your name",
+        namePlaceholder: "e.g. Sam",
+        colorLabel: "Your colour",
+        save: "Save",
+        cancel: "Cancel",
+        edit: "Change",
+        editProfile: "Change name and colour",
+        createText:
+            "Start a room and invite the others with a link or QR code. Everyone in the room plays the same game live.",
+        create: "Create room",
+        invitedTitle: "You're invited",
+        invitedText: "Join the room to play together.",
+        join: "Join room",
+        notNow: "Not now",
+        alreadyInRoom:
+            "You opened an invite to another room. Leave this room first to join it.",
+        connecting: "Connecting to the room…",
+        inviteTitle: "Invite players",
+        inviteText: "The others scan the code or open the link on their phone.",
+        qrLabel: "QR code with the invite link",
+        shareLink: "Share invite link",
+        linkCopied: "Invite link copied",
+        linkFailed: (link: string) => `Copy this invite link: ${link}`,
+        playersTitle: (count: number) => `Players (${count})`,
+        you: "you",
+        host: "Host",
+        online: "online",
+        offline: "offline",
+        teamLabel: "Team",
+        teams: { hiders: "Hiders", seekers: "Seekers" } as Record<
+            "hiders" | "seekers",
+            string
+        >,
+        noTeam: "No team yet",
+        teamsSummary: (hiders: number, seekers: number) =>
+            `${hiders} hiding, ${seekers} seeking.`,
+        teamsHint: "The host puts everyone into a team.",
+        teamsHintHost: "Tap a team for each player.",
+        leave: "Leave room",
+        delete: "Delete room",
+        deleteConfirm: "Tap again to delete the room for everyone",
+        ok: "OK",
+        errors: {
+            notFound: "This room doesn't exist (any more).",
+            closed: "The host deleted the room.",
+            failed: (reason: string) =>
+                `Couldn't connect to the room: ${reason}`,
+            desktopInvite:
+                "Game rooms work in the phone layout: open the link on your phone, or make this window narrower.",
+        },
         shareTitle: "Share this game",
         shareText:
             "Sends the play area and all questions. Whoever opens it gets a copy.",

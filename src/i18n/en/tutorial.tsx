@@ -760,7 +760,7 @@ const tutorial = {
         roomTab: step({
             title: "Play together",
             content:
-                "In the Room tab you share the game as a link, so everyone sees the same map and questions. Live game rooms are coming next.",
+                "In the Room tab you open a game room and invite the others with a link or QR code, or share the game as a link or file.",
         }),
         hiderMode: step({
             title: "For the hider",
