@@ -1,10 +1,40 @@
-# Deploying on GitLab Pages
+# Deploying your own copy
 
 This app is a static website: `pnpm build` produces plain files in `dist/`,
-and any static host can serve them. This guide covers hosting it on
-GitLab Pages, for free, for a small group of players.
+and any static host can serve them. This guide covers two free hosts for a
+small group of players: [GitHub Pages](#github-pages) (short) and GitLab Pages
+(the rest of the guide). Both serve the site over HTTPS, which phones need for
+GPS.
 
-## Status
+## GitHub Pages
+
+`.github/workflows/deploy.yml` runs `pnpm check`, then builds the site and
+publishes it on every push to `feat/german-translation` (the branch pull
+requests are merged into). The site address comes from the repository:
+`https://<owner>.github.io/<repository>/`. For a custom domain, set the
+repository variable `SITE_URL` to its address.
+
+Once per repository, in its GitHub settings:
+
+1. **Actions**: on a fork, GitHub doesn't run workflows until you allow it:
+   open the **Actions** tab and enable them.
+2. **Settings → Pages → Build and deployment → Source**: choose
+   **GitHub Actions**.
+3. **Settings → Environments → github-pages → Deployment branches and tags**:
+   allow `feat/german-translation`, and no other branch. `master` only mirrors
+   the original project, and its own copy of the workflow would publish the
+   original version whenever `master` is synced; with this rule that run stops
+   at the deploy step.
+4. Optional, for game rooms: **Settings → Secrets and variables → Actions →
+   Variables**: add the five `PUBLIC_FIREBASE_*` variables (see
+   [Game rooms](README.md#game-rooms-optional) in the README). In Firebase,
+   add `<owner>.github.io` under **Authentication → Settings → Authorized
+   domains**.
+5. **Actions → Deploy to GitHub Pages → Run workflow** (or push to the
+   branch). When it is done, the address is shown in the run and under
+   **Settings → Pages**.
+
+## Status (GitLab Pages)
 
 **Ready in this repository**
 

@@ -8,7 +8,8 @@ import { AstroPWAIntegration } from "@vite-pwa/astro";
 import { defineConfig } from "astro/config";
 
 // Where the site is served (see DEPLOY.md). In order:
-// - SITE_URL, set by hand (e.g. for a custom domain)
+// - SITE_URL: set by the GitHub Pages workflow (https://<owner>.github.io/<repo>,
+//   or the repository variable SITE_URL), or by hand (e.g. a custom domain)
 // - CI_PAGES_URL, set automatically by GitLab CI, e.g.
 //   https://<user>.gitlab.io/JetLagHideAndSeek or https://<project>-<id>.gitlab.io
 // - the original GitHub Pages site

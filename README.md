@@ -96,7 +96,7 @@ Then open <http://localhost:4321/JetLagHideAndSeek/>. The site is served under t
 
 Before committing, run `pnpm check`. It runs lint, formatting, the type check and the tests without changing any files, the same checks CI runs before every deploy. `pnpm lint` fixes formatting and lint errors automatically, and `pnpm test` runs the tests in watch mode.
 
-To host your own copy on GitLab Pages, see [DEPLOY.md](DEPLOY.md).
+To host your own copy on GitHub Pages or GitLab Pages (free, with HTTPS, which phones need for GPS), see [DEPLOY.md](DEPLOY.md).
 
 ### Game rooms (optional)
 
