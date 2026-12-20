@@ -149,17 +149,22 @@ export const Map = ({ className }: { className?: string }) => {
                 mapGeoData = polyGeoData;
                 mapGeoJSON.set(polyGeoData);
             } else {
-                await toast.promise(
-                    determineMapBoundaries()
-                        .then((x) => {
-                            mapGeoJSON.set(x);
-                            mapGeoData = x;
-                        })
-                        .catch((error) => console.log(error)),
-                    {
-                        error: "Error refreshing map data",
-                    },
-                );
+                try {
+                    mapGeoData = await determineMapBoundaries();
+                    mapGeoJSON.set(mapGeoData);
+                } catch (error) {
+                    // Without the play area there is nothing to apply the
+                    // questions to: say so instead of "no solutions"
+                    console.log(error);
+                    toast.error(
+                        "Could not load the boundary of the play area, so no questions were applied. Check your connection and reload the page.",
+                        {
+                            toastId: "boundary-failed",
+                        },
+                    );
+                    isLoading.set(false);
+                    return;
+                }
             }
         }
 

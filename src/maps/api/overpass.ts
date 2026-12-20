@@ -28,6 +28,51 @@ type TentacleLocationQuery = Pick<
     "lat" | "lng" | "radius" | "unit" | "locationType"
 >;
 
+/** Overpass could not deliver data from any host (the user was told) */
+export class OverpassLoadError extends Error {
+    name = "OverpassLoadError";
+}
+
+/**
+ * Overpass answers some failures (timeouts, overload) with status 200 and an
+ * XML page, or with JSON carrying a "runtime error" remark. Such an answer is
+ * not a result: it must not be used or stay in the cache.
+ */
+const parseOverpassBody = (text: string) => {
+    let data: any;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        throw new Error("invalid response");
+    }
+    if (!data || !Array.isArray(data.elements)) {
+        throw new Error("invalid response");
+    }
+    if (
+        typeof data.remark === "string" &&
+        /runtime error|timed out|out of memory/i.test(data.remark)
+    ) {
+        throw new Error(data.remark);
+    }
+    return data;
+};
+
+const updateCache = async (
+    cacheType: CacheType,
+    update: (cache: Cache) => Promise<unknown>,
+) => {
+    try {
+        await update(await determineCache(cacheType));
+    } catch (e) {
+        console.log(e); // Probably a caches not supported error
+    }
+};
+
+/**
+ * Runs an Overpass query on the selected host, then on the other hosts until
+ * one returns a valid result. Throws OverpassLoadError (after a toast) when
+ * none does, so a failed load is never mistaken for an empty result.
+ */
 export const getOverpassData = async (
     query: string,
     loadingText?: string,
@@ -42,45 +87,57 @@ export const getOverpassData = async (
         selectedHost === "custom"
             ? customUrl || allHostUrls[0]
             : selectedHost || allHostUrls[0];
-    const fallbackBaseUrls = allHostUrls.filter((h) => h !== primaryBaseUrl);
-
+    const baseUrls = [
+        primaryBaseUrl,
+        ...allHostUrls.filter((h) => h !== primaryBaseUrl),
+    ];
     const primaryUrl = `${primaryBaseUrl}?data=${encodedQuery}`;
-    let response = await cacheFetch(primaryUrl, loadingText, cacheType);
 
-    if (!response.ok) {
-        for (const fallbackBase of fallbackBaseUrls) {
-            try {
-                const fallbackResponse = await cacheFetch(
-                    `${fallbackBase}?data=${encodedQuery}`,
-                    loadingText,
-                    cacheType,
-                );
-                if (fallbackResponse.ok) {
-                    const cache = await determineCache(cacheType);
-                    await cache.put(primaryUrl, fallbackResponse.clone());
-                    response = fallbackResponse;
-                    break;
-                }
-            } catch {
-                toast.error(
-                    `Could not load data from Overpass: ${response.status} ${response.statusText}`,
-                    { toastId: "overpass-error" },
-                );
-                return { elements: [] };
+    let lastError = "";
+    for (const baseUrl of baseUrls) {
+        const url = `${baseUrl}?data=${encodedQuery}`;
+        try {
+            const response = await cacheFetch(url, loadingText, cacheType);
+            if (!response.ok) {
+                lastError = `${response.status} ${response.statusText}`.trim();
+                continue;
             }
+
+            const text = await response.text();
+            let data: any;
+            try {
+                data = parseOverpassBody(text);
+            } catch (e) {
+                lastError = (e as Error).message;
+                await updateCache(cacheType, (cache) => cache.delete(url));
+                continue;
+            }
+
+            if (url !== primaryUrl) {
+                // Found under the selected host's URL next time
+                await updateCache(cacheType, (cache) =>
+                    cache.put(
+                        primaryUrl,
+                        new Response(text, {
+                            headers: { "Content-Type": "application/json" },
+                        }),
+                    ),
+                );
+            }
+            return data;
+        } catch (e) {
+            // Network error, blocked request, …: try the next host
+            lastError = e instanceof Error ? e.message : String(e);
         }
     }
 
-    if (!response.ok) {
-        toast.error(
-            `Could not load data from Overpass: ${response.status} ${response.statusText}`,
-            { toastId: "overpass-error" },
-        );
-        return { elements: [] };
-    }
-
-    const data = await response.json();
-    return data;
+    toast.error(
+        `Could not load data from Overpass (${lastError}). Try again later or choose another Overpass API host in the options.`,
+        {
+            toastId: "overpass-error",
+        },
+    );
+    throw new OverpassLoadError(lastError);
 };
 
 export const determineGeoJSON = async (
