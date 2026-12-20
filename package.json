@@ -7,8 +7,10 @@
         "build": "astro build",
         "preview": "astro preview",
         "astro": "astro",
-        "lint": "eslint --fix src && prettier . --write",
-        "test": "vitest"
+        "lint": "eslint --fix . && prettier . --write",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest",
+        "check": "eslint . && prettier . --check && tsc --noEmit && vitest run"
     },
     "dependencies": {
         "@arcgis/core": "^4.34.8",

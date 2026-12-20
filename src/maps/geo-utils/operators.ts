@@ -69,10 +69,13 @@ const toArcGISGeometry = (geometry: Feature | Geometry) =>
         geojsonToArcGIS("geometry" in geometry ? geometry.geometry : geometry),
     ) as unionTypes.GeometryUnion;
 
+/** Units both turf and the ArcGIS geodesic operators understand */
+export type DistanceUnit = units.LengthUnit & turf.Units;
+
 export const arcDistance = (
     first: Feature | Geometry,
     second: Feature | Geometry,
-    unit: units.LengthUnit & turf.Units = DEFAULT_DISTANCE_UNIT,
+    unit: DistanceUnit = DEFAULT_DISTANCE_UNIT,
 ) =>
     geodeticDistanceOperator
         .load()

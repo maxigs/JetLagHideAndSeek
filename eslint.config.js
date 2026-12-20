@@ -9,6 +9,8 @@ import tsconfig from "./tsconfig.json" with { type: "json" };
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
+    // Build output, generated files and local folders that are not code
+    { ignores: ["dist/", ".astro/", "public/", "patches/"] },
     { files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"] },
     { languageOptions: { globals: globals.browser } },
     pluginJs.configs.recommended,

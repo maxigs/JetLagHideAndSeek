@@ -1,2 +1,3 @@
 pnpm-lock.yaml
-tailwind.config.mjs
+# Maintained by the all-contributors bot
+.all-contributorsrc

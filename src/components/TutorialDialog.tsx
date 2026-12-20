@@ -263,6 +263,7 @@ const tutorialSteps: TutorialStep[] = [
                             data={{
                                 collapsed: false,
                                 drag: true,
+                                hidden: false,
                                 lat: 35.6762,
                                 lng: 139.6503,
                                 radius: 10,
@@ -313,6 +314,7 @@ const tutorialSteps: TutorialStep[] = [
                             data={{
                                 collapsed: false,
                                 drag: true,
+                                hidden: false,
                                 latA: 35.6762,
                                 lngA: 139.6503,
                                 latB: 35.6762,
@@ -360,6 +362,7 @@ const tutorialSteps: TutorialStep[] = [
                             data={{
                                 collapsed: false,
                                 drag: true,
+                                hidden: false,
                                 lat: 35.6762,
                                 lng: 139.6503,
                                 radius: 15,
@@ -411,6 +414,7 @@ const tutorialSteps: TutorialStep[] = [
                             data={{
                                 collapsed: false,
                                 drag: true,
+                                hidden: false,
                                 lat: 35.6762,
                                 lng: 139.6503,
                                 color: "blue",
@@ -493,6 +497,7 @@ const tutorialSteps: TutorialStep[] = [
                             data={{
                                 collapsed: false,
                                 drag: true,
+                                hidden: false,
                                 lat: 35.6762,
                                 lng: 139.6503,
                                 color: "green",
