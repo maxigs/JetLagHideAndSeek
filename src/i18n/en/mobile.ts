@@ -117,6 +117,58 @@ const mobile = {
             desktopInvite:
                 "Game rooms work in the phone layout: open the link on your phone, or make this window narrower.",
         },
+        game: {
+            title: "Game",
+            lobbyHost:
+                "Choose the play area at the top and the settings under ⚙ as usual: everyone in the room gets them. Start when the teams are set.",
+            lobbyGuest:
+                "The host chooses the play area and the settings, and starts the game.",
+            start: "Start game",
+            startNeeds: "Needs at least one hider and one seeker.",
+            running: (time: string) => `Game running since ${time}.`,
+            role: {
+                hiders: "You're hiding. Questions from the seekers come in under Questions; your position stays on your phone.",
+                seekers:
+                    "You're seeking. Ask a question with the Ask button and send it to the hiders.",
+                none: "You're watching: you have no team in this game.",
+            } as Record<"hiders" | "seekers" | "none", string>,
+            end: "End game",
+            endConfirm: "Tap again to end the game for everyone",
+            locked: "Teams and play area are fixed while the game runs.",
+            send: "Send to the hiders",
+            blocked: {
+                notSeeker: "Only seekers can send questions.",
+                notPlaying: "The host starts the game first.",
+                waiting: "Wait until the last question is answered.",
+            } as Record<"notSeeker" | "notPlaying" | "waiting", string>,
+            waiting: "Waiting for the hiders' answer…",
+            askedBy: (name: string) => `Asked by ${name}.`,
+            answerTitle: "Your answer",
+            answerHint:
+                "Worked out from your position: check it above, change it if needed, then send.",
+            answerFailed:
+                "Couldn't work out the answer (map data missing): pick it above yourself.",
+            locating: "Finding your position…",
+            fromGps: (metres: number) => `Position from GPS (±${metres} m).`,
+            pin: {
+                denied: "No access to GPS: drag the green pin on the map to your spot.",
+                unavailable:
+                    "No GPS position: drag the green pin on the map to your spot.",
+                moved: "Position from the green pin.",
+            } as Record<"denied" | "unavailable" | "moved", string>,
+            sendAnswer: "Send answer",
+            relocate: "Use the GPS position again",
+            answeredBy: (name: string) => `Answered by ${name}.`,
+            answered: "Answered.",
+            someone: "someone",
+            noQuestions: "Questions from the seekers show up here.",
+            newQuestion: (title: string) => `New question: ${title}`,
+            newAnswer: (title: string) => `The hiders answered: ${title}`,
+            setupTooLarge:
+                "The play area and settings are too large to share in the room.",
+            questionTooLarge: "This question is too large to send.",
+            sendFailed: (reason: string) => `Not sent: ${reason}`,
+        },
         shareTitle: "Share this game",
         shareText:
             "Sends the play area and all questions. Whoever opens it gets a copy.",

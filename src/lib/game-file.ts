@@ -82,14 +82,24 @@ const mergePresets = (incoming: z.infer<typeof presetSchema>[]) => {
     toast.info(getMessages().options.toasts.presetsImported(incoming.length));
 };
 
+interface ApplyOptions {
+    /** Replace the question list (off for a game room's settings) */
+    questions: boolean;
+    /** Add the game's presets to the saved ones */
+    presets: boolean;
+}
+
 /** Put a validated game into state (and so into localStorage) */
-const applyGame = (game: GameFile) => {
+const applyGame = (
+    game: GameFile,
+    options: ApplyOptions = { questions: true, presets: true },
+) => {
     if (game.type === "FeatureCollection") {
         const polygons = {
             type: "FeatureCollection",
             features: game.features,
         } as FeatureCollection<Polygon | MultiPolygon>;
-        questions.set(game.questions);
+        if (options.questions) questions.set(game.questions);
         mapGeoJSON.set(polygons);
         polyGeoJSON.set(polygons);
     } else {
@@ -98,7 +108,7 @@ const applyGame = (game: GameFile) => {
         delete properties.questions;
         delete properties.isHidingZone;
         delete properties.presets;
-        questions.set(game.properties.questions);
+        if (options.questions) questions.set(game.properties.questions);
         mapGeoLocation.set({
             type: game.type,
             geometry: game.geometry,
@@ -115,7 +125,9 @@ const applyGame = (game: GameFile) => {
     const incomingPresets =
         game.presets ??
         (game.type === "Feature" ? game.properties.presets : undefined);
-    if (incomingPresets?.length) mergePresets(incomingPresets);
+    if (options.presets && incomingPresets?.length) {
+        mergePresets(incomingPresets);
+    }
 
     if (game.disabledStations) disabledStations.set(game.disabledStations);
     if (game.hidingRadius !== undefined) hidingRadius.set(game.hidingRadius);
@@ -131,6 +143,22 @@ const applyGame = (game: GameFile) => {
     permanentOverlay.set(
         (game.permanentOverlay ?? null) as FeatureCollection | null,
     );
+};
+
+/**
+ * Apply a game without toasts (game rooms: the host's settings, the backup of
+ * the solo game). Validated first like every load; returns whether it worked.
+ */
+export const applyGameText = (json: string, options: ApplyOptions): boolean => {
+    let game: GameFile;
+    try {
+        game = parseGameFile(json);
+    } catch (e) {
+        console.warn("Game not applied:", describeError(e));
+        return false;
+    }
+    applyGame(game, options);
+    return true;
 };
 
 /**

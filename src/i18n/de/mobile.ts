@@ -116,6 +116,59 @@ const mobile: Messages["mobile"] = {
             desktopInvite:
                 "Spielräume gibt es in der Handy-Ansicht: Öffne den Link auf deinem Handy oder mach dieses Fenster schmaler.",
         },
+        game: {
+            title: "Spiel",
+            lobbyHost:
+                "Wähle das Spielgebiet oben und die Einstellungen unter ⚙ wie gewohnt: Alle im Raum bekommen sie. Starte, wenn die Teams stehen.",
+            lobbyGuest:
+                "Der Gastgeber wählt Spielgebiet und Einstellungen und startet das Spiel.",
+            start: "Spiel starten",
+            startNeeds: "Braucht mindestens einen Verstecker und einen Sucher.",
+            running: (time: string) => `Spiel läuft seit ${time}.`,
+            role: {
+                hiders: "Du versteckst dich. Fragen der Sucher kommen unter Fragen an; deine Position bleibt auf deinem Handy.",
+                seekers:
+                    "Du suchst. Stelle mit „Fragen“ eine Frage und sende sie an die Verstecker.",
+                none: "Du schaust zu: Du hast in diesem Spiel kein Team.",
+            },
+            end: "Spiel beenden",
+            endConfirm: "Nochmal tippen, um das Spiel für alle zu beenden",
+            locked: "Teams und Spielgebiet stehen fest, solange das Spiel läuft.",
+            send: "An die Verstecker senden",
+            blocked: {
+                notSeeker: "Nur Sucher können Fragen senden.",
+                notPlaying: "Der Gastgeber startet zuerst das Spiel.",
+                waiting: "Warte, bis die letzte Frage beantwortet ist.",
+            },
+            waiting: "Warte auf die Antwort der Verstecker …",
+            askedBy: (name: string) => `Gefragt von ${name}.`,
+            answerTitle: "Deine Antwort",
+            answerHint:
+                "Aus deiner Position berechnet: Prüfe sie oben, ändere sie bei Bedarf und sende sie dann.",
+            answerFailed:
+                "Die Antwort ließ sich nicht berechnen (Kartendaten fehlen): Wähle sie oben selbst.",
+            locating: "Suche deine Position …",
+            fromGps: (metres: number) => `Position per GPS (±${metres} m).`,
+            pin: {
+                denied: "Kein GPS-Zugriff: Zieh die grüne Nadel auf der Karte zu deinem Ort.",
+                unavailable:
+                    "Keine GPS-Position: Zieh die grüne Nadel auf der Karte zu deinem Ort.",
+                moved: "Position von der grünen Nadel.",
+            },
+            sendAnswer: "Antwort senden",
+            relocate: "GPS-Position erneut verwenden",
+            answeredBy: (name: string) => `Beantwortet von ${name}.`,
+            answered: "Beantwortet.",
+            someone: "jemandem",
+            noQuestions: "Hier erscheinen die Fragen der Sucher.",
+            newQuestion: (title: string) => `Neue Frage: ${title}`,
+            newAnswer: (title: string) =>
+                `Die Verstecker haben geantwortet: ${title}`,
+            setupTooLarge:
+                "Spielgebiet und Einstellungen sind zu groß, um sie im Raum zu teilen.",
+            questionTooLarge: "Diese Frage ist zu groß zum Senden.",
+            sendFailed: (reason: string) => `Nicht gesendet: ${reason}`,
+        },
         shareTitle: "Dieses Spiel teilen",
         shareText:
             "Sendet das Spielgebiet und alle Fragen. Wer es öffnet, bekommt eine Kopie.",

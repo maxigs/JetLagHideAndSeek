@@ -18,7 +18,6 @@ import {
     customInitPreference,
     displayHidingZones,
     drawingQuestionKey,
-    hiderMode,
     isLoading,
     questionModified,
     questions,
@@ -37,6 +36,7 @@ import {
 } from "@/maps/schema";
 
 import { QuestionCard } from "./base";
+import { useAnswerLocked } from "./room";
 
 export const MeasuringQuestionComponent = ({
     data,
@@ -50,11 +50,11 @@ export const MeasuringQuestionComponent = ({
     className?: string;
 }) => {
     useStore(triggerLocalRefresh);
-    const $hiderMode = useStore(hiderMode);
     const $questions = useStore(questions);
     const $displayHidingZones = useStore(displayHidingZones);
     const $drawingQuestionKey = useStore(drawingQuestionKey);
     const $isLoading = useStore(isLoading);
+    const answerLocked = useAnswerLocked(questionKey, data.drag);
     const t = useT();
     const $customInitPref = useStore(customInitPreference);
     const [customDialogOpen, setCustomDialogOpen] = React.useState(false);
@@ -360,7 +360,7 @@ export const MeasuringQuestionComponent = ({
                             (data.hiderCloser = value === "closer"),
                         )
                     }
-                    disabled={!!$hiderMode || !data.drag || $isLoading}
+                    disabled={answerLocked}
                 >
                     <ToggleGroupItem value="further">
                         {t.questions.measuring.hiderFurther}

@@ -15,7 +15,6 @@ import { UnitSelect } from "@/components/UnitSelect";
 import { translateSchema, useT } from "@/i18n";
 import {
     drawingQuestionKey,
-    hiderMode,
     isLoading,
     questionModified,
     questions,
@@ -33,6 +32,7 @@ import {
 } from "@/maps/schema";
 
 import { QuestionCard } from "./base";
+import { useAnswerLocked } from "./room";
 
 export const TentacleQuestionComponent = ({
     data,
@@ -48,6 +48,7 @@ export const TentacleQuestionComponent = ({
     const $questions = useStore(questions);
     const $drawingQuestionKey = useStore(drawingQuestionKey);
     const $isLoading = useStore(isLoading);
+    const answerLocked = useAnswerLocked(questionKey, data.drag);
     const t = useT();
     const label = `${t.questions.titles.tentacles}
     ${
@@ -218,7 +219,7 @@ export const TentacleQuestionComponent = ({
                                   )
                                 : findTentacleLocations(data)
                         }
-                        disabled={!data.drag || $isLoading}
+                        disabled={answerLocked}
                     />
                 </Suspense>
             </SidebarMenuItem>
@@ -236,7 +237,6 @@ const TentacleLocationSelector = ({
     disabled: boolean;
 }) => {
     useStore(triggerLocalRefresh);
-    const $hiderMode = useStore(hiderMode);
     const t = useT();
     const locations = use(promise);
     const [filteredFeatures, setFilteredFeatures] = useState<any[]>([]);
@@ -327,7 +327,7 @@ const TentacleLocationSelector = ({
 
                 questionModified();
             }}
-            disabled={!!$hiderMode || disabled}
+            disabled={disabled}
         />
     );
 };

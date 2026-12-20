@@ -34,6 +34,8 @@ import { useT } from "@/i18n";
 import { isLoading, questions } from "@/lib/context";
 import { cn } from "@/lib/utils";
 
+import { RoomCardBar, useRoomCardState } from "./room";
+
 /** Category colours from the home game's question menu (see tailwind.config.mjs). */
 const CATEGORY_BADGE: Record<string, string> = {
     radius: "bg-question-radar text-question-radar-foreground",
@@ -82,6 +84,10 @@ export const QuestionCard = ({
     const t = useT();
     const category = $questions.find((q) => q.key === questionKey)?.id ?? "";
     const copyButtonRef = useRef<HTMLButtonElement>(null);
+    // In a game room, asked questions belong to the room: no lock or delete
+    const roomState = useRoomCardState(questionKey);
+    const inRoom = roomState !== "none";
+    const asked = inRoom && roomState !== "draft";
 
     const toggleCollapse = () => {
         if (setCollapsed) {
@@ -134,6 +140,7 @@ export const QuestionCard = ({
                         )}
                     >
                         <SidebarMenu>{children}</SidebarMenu>
+                        <RoomCardBar questionKey={questionKey} />
                         <div className="flex gap-2 pt-2 px-2 justify-center">
                             <Dialog>
                                 <DialogTrigger asChild>
@@ -225,54 +232,64 @@ export const QuestionCard = ({
                                     ></textarea>
                                 </DialogContent>
                             </Dialog>
-                            <AlertDialog>
-                                <AlertDialogTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={$isLoading}
-                                    >
-                                        <VscTrash />
-                                    </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                        <AlertDialogTitle>
-                                            {t.questions.card.deleteTitle}
-                                        </AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            {t.questions.card.deleteDescription}
-                                        </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>
-                                            {t.common.cancel}
-                                        </AlertDialogCancel>
-                                        <AlertDialogAction
-                                            onClick={() => {
-                                                questions.set([]);
-                                            }}
+                            {!asked && (
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            disabled={$isLoading}
                                         >
-                                            {t.questions.card.deleteAll}
-                                        </AlertDialogAction>
-                                        <AlertDialogAction
-                                            onClick={() => {
-                                                questions.set(
-                                                    $questions.filter(
-                                                        (q) =>
-                                                            q.key !==
-                                                            questionKey,
-                                                    ),
-                                                );
-                                            }}
-                                            className="mb-2 sm:mb-0"
-                                        >
-                                            {t.questions.card.deleteQuestion}
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
-                            {locked !== undefined && (
+                                            <VscTrash />
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>
+                                                {t.questions.card.deleteTitle}
+                                            </AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                {
+                                                    t.questions.card
+                                                        .deleteDescription
+                                                }
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>
+                                                {t.common.cancel}
+                                            </AlertDialogCancel>
+                                            {!inRoom && (
+                                                <AlertDialogAction
+                                                    onClick={() => {
+                                                        questions.set([]);
+                                                    }}
+                                                >
+                                                    {t.questions.card.deleteAll}
+                                                </AlertDialogAction>
+                                            )}
+                                            <AlertDialogAction
+                                                onClick={() => {
+                                                    questions.set(
+                                                        $questions.filter(
+                                                            (q) =>
+                                                                q.key !==
+                                                                questionKey,
+                                                        ),
+                                                    );
+                                                }}
+                                                className="mb-2 sm:mb-0"
+                                            >
+                                                {
+                                                    t.questions.card
+                                                        .deleteQuestion
+                                                }
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            )}
+                            {locked !== undefined && !asked && (
                                 <Button
                                     variant="outline"
                                     size="sm"

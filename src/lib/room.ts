@@ -8,6 +8,7 @@ import { atom } from "nanostores";
 import { toast } from "react-toastify";
 
 import { getMessages } from "@/i18n";
+import { hidingZone } from "@/lib/context";
 import {
     connectFirebase,
     firebaseConfigured,
@@ -25,6 +26,7 @@ import {
     roomIdFromSearch,
     type Team,
 } from "@/lib/room-model";
+import { setupText } from "@/lib/room-questions";
 
 /** Name and colour, entered once and remembered on this device */
 export const playerProfile = persistentAtom<PlayerProfile | undefined>(
@@ -80,6 +82,10 @@ const memberPath = (roomId: string, uid: string) =>
 /** The room being watched, and how to stop watching it */
 let current: { roomId: string; fb: FirebaseConnection } | null = null;
 let stopWatching: (() => void) | null = null;
+
+/** Database access for the room this device is in (lib/room-game.ts) */
+export const roomConnection = () =>
+    current ? { ...current.fb, roomId: current.roomId } : null;
 
 const stop = () => {
     stopWatching?.();
@@ -179,6 +185,8 @@ export const createRoom = async () => {
         const now = api.serverTimestamp();
         await api.set(api.ref(db, `rooms/${roomId}`), {
             meta: { host: uid, createdAt: now },
+            // The host's current play area and settings start the room
+            game: { status: "lobby", setup: setupText(hidingZone.get()) },
             members: {
                 [uid]: {
                     name: profile.name,

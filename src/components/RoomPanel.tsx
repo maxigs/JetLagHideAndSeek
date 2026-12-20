@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/react";
-import { Crown, Pencil, Share2, Users } from "lucide-react";
+import { Crown, Flag, Pencil, Play, Share2, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { encode } from "uqr";
@@ -20,7 +20,9 @@ import {
     setTeam,
     updateProfile,
 } from "@/lib/room";
+import { endGame, startGame } from "@/lib/room-game";
 import {
+    canStart,
     cleanName,
     inviteUrl,
     type Member,
@@ -30,6 +32,7 @@ import {
     type PlayerProfile,
     type RoomData,
     type Team,
+    teamOf,
     TEAMS,
 } from "@/lib/room-model";
 import { cn, shareOrFallback } from "@/lib/utils";
@@ -159,7 +162,13 @@ const ProfileForm = ({
     );
 };
 
-const TeamPicker = ({ member }: { member: Member }) => {
+const TeamPicker = ({
+    member,
+    disabled,
+}: {
+    member: Member;
+    disabled: boolean;
+}) => {
     const r = useT().mobile.room;
     return (
         <div className="flex gap-1" role="group" aria-label={r.teamLabel}>
@@ -168,6 +177,7 @@ const TeamPicker = ({ member }: { member: Member }) => {
                     key={team}
                     type="button"
                     aria-pressed={member.team === team}
+                    disabled={disabled}
                     onClick={() =>
                         void setTeam(
                             member.uid,
@@ -175,7 +185,7 @@ const TeamPicker = ({ member }: { member: Member }) => {
                         )
                     }
                     className={cn(
-                        "h-9 rounded-md border px-2 text-sm font-semibold",
+                        "h-9 rounded-md border px-2 text-sm font-semibold disabled:opacity-60",
                         member.team === team
                             ? "border-primary bg-primary text-primary-foreground"
                             : "bg-background",
@@ -237,7 +247,10 @@ const PlayerRow = ({
             </span>
             <div className="basis-full pl-6">
                 {isHost ? (
-                    <TeamPicker member={member} />
+                    <TeamPicker
+                        member={member}
+                        disabled={room.status === "playing"}
+                    />
                 ) : (
                     <span className="text-sm text-muted-foreground">
                         {member.team ? r.teams[member.team] : r.noTeam}
@@ -245,6 +258,78 @@ const PlayerRow = ({
                 )}
             </div>
         </li>
+    );
+};
+
+/** Lobby: Start (host). Running: your role and End game (host). */
+const GameSection = ({ room, uid }: { room: RoomData; uid: string }) => {
+    const r = useT().mobile.room;
+    const g = r.game;
+    const [confirmEnd, setConfirmEnd] = useState(false);
+    const isHost = room.host === uid;
+
+    if (room.status === "lobby") {
+        const ready = canStart(room);
+        return (
+            <section className={card}>
+                <h3 className="text-lg">{g.title}</h3>
+                <p className="text-[15px] text-muted-foreground">
+                    {isHost ? g.lobbyHost : g.lobbyGuest}
+                </p>
+                {isHost && (
+                    <>
+                        <Button
+                            className="h-12 text-base font-bold"
+                            disabled={!ready}
+                            onClick={() => void startGame()}
+                        >
+                            <Play className="size-5" />
+                            {g.start}
+                        </Button>
+                        {!ready && (
+                            <p className="text-sm text-muted-foreground">
+                                {g.startNeeds}
+                            </p>
+                        )}
+                    </>
+                )}
+            </section>
+        );
+    }
+
+    const since = room.startedAt
+        ? new Date(room.startedAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+          })
+        : "–";
+    return (
+        <section className={cn(card, "border-primary")}>
+            <h3 className="text-lg">{g.title}</h3>
+            <p className="text-[15px] font-semibold">{g.running(since)}</p>
+            <p className="text-[15px] text-muted-foreground">
+                {g.role[teamOf(room, uid) ?? "none"]}
+            </p>
+            {isHost && (
+                <Button
+                    variant="outline"
+                    className={cn(
+                        "h-11",
+                        confirmEnd &&
+                            "border-destructive bg-destructive text-destructive-foreground",
+                    )}
+                    onClick={() => {
+                        if (!confirmEnd) return setConfirmEnd(true);
+                        setConfirmEnd(false);
+                        void endGame();
+                    }}
+                    onBlur={() => setConfirmEnd(false)}
+                >
+                    <Flag className="size-4" />
+                    {confirmEnd ? g.endConfirm : g.end}
+                </Button>
+            )}
+        </section>
     );
 };
 
@@ -262,6 +347,8 @@ const JoinedRoom = ({ room, uid }: { room: RoomData; uid: string }) => {
 
     return (
         <>
+            <GameSection room={room} uid={uid} />
+
             <section className={card}>
                 <h3 className="text-lg">{r.inviteTitle}</h3>
                 <p className="text-[15px] text-muted-foreground">
@@ -288,7 +375,11 @@ const JoinedRoom = ({ room, uid }: { room: RoomData; uid: string }) => {
                 </h3>
                 <p className="text-sm text-muted-foreground">
                     {r.teamsSummary(count("hiders"), count("seekers"))}{" "}
-                    {isHost ? r.teamsHintHost : r.teamsHint}
+                    {room.status === "playing"
+                        ? r.game.locked
+                        : isHost
+                          ? r.teamsHintHost
+                          : r.teamsHint}
                 </p>
                 <ul className="divide-y">
                     {room.members.map((member) => (

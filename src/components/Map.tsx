@@ -30,6 +30,7 @@ import {
     thunderforestApiKey,
     triggerLocalRefresh,
 } from "@/lib/context";
+import { mapHiddenQuestionKeys } from "@/lib/room-game";
 import { cn } from "@/lib/utils";
 import { applyQuestionsToMapGeoData, holedMask } from "@/maps";
 import { hiderifyQuestion } from "@/maps";
@@ -258,7 +259,16 @@ const buildContextMenuItems = () => {
 export const Map = ({ className }: { className?: string }) => {
     useStore(additionalMapGeoLocations);
     const $mapGeoLocation = useStore(mapGeoLocation);
-    const $questions = useStore(questions);
+    const $allQuestions = useStore(questions);
+    // Game rooms: unanswered questions (and, for hiders, all) stay off the map
+    const $mapHidden = useStore(mapHiddenQuestionKeys);
+    const $questions = useMemo(
+        () =>
+            $mapHidden.size === 0
+                ? $allQuestions
+                : $allQuestions.filter((q) => !$mapHidden.has(q.key)),
+        [$allQuestions, $mapHidden],
+    );
     const $baseTileLayer = useStore(baseTileLayer);
     const $thunderforestApiKey = useStore(thunderforestApiKey);
     const $hiderMode = useStore(hiderMode);
@@ -279,7 +289,7 @@ export const Map = ({ className }: { className?: string }) => {
 
         isLoading.set(true);
 
-        if ($questions.length === 0) {
+        if ($allQuestions.length === 0) {
             await clearCache();
         }
 

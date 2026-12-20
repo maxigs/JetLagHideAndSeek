@@ -19,6 +19,7 @@ import {
     triggerLocalRefresh,
 } from "@/lib/context";
 import { questionMenuOpen } from "@/lib/mobile";
+import { roomGame } from "@/lib/room-game";
 
 import { AddQuestionDialog } from "./AddQuestionDialog";
 import {
@@ -36,6 +37,8 @@ export const QuestionSidebar = () => {
     const $isLoading = useStore(isLoading);
     const t = useT();
     const isMobile = useIsMobile();
+    // Hiders in a game room answer the seekers' questions, they don't add any
+    const isHider = useStore(roomGame)?.team === "hiders";
 
     return (
         <Sidebar>
@@ -45,6 +48,11 @@ export const QuestionSidebar = () => {
                 </h2>
             </div>
             <SidebarContent>
+                {isHider && $questions.length === 0 && (
+                    <p className="p-4 text-sm text-muted-foreground">
+                        {t.mobile.room.game.noQuestions}
+                    </p>
+                )}
                 {$questions.map((question) => {
                     switch (question.id) {
                         case "radius":
@@ -95,7 +103,7 @@ export const QuestionSidebar = () => {
             <SidebarGroup>
                 <SidebarGroupContent>
                     <SidebarMenu data-tutorial-id="add-questions-buttons">
-                        <SidebarMenuItem>
+                        <SidebarMenuItem hidden={isHider}>
                             {isMobile ? (
                                 // Phones use the full-screen question menu
                                 <SidebarMenuButton
