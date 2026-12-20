@@ -24,11 +24,7 @@ export const ICON_COLORS = {
 
 export const LOCATION_FIRST_TAG: {
     [key in APILocations]:
-        | "amenity"
-        | "tourism"
-        | "leisure"
-        | "diplomatic"
-        | "natural";
+        "amenity" | "tourism" | "leisure" | "diplomatic" | "natural";
 } = {
     aquarium: "tourism",
     hospital: "amenity",

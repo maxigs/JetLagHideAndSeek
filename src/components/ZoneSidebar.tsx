@@ -318,8 +318,7 @@ export const ZoneSidebar = () => {
                             );
                         } else {
                             const nid = nearestTrainStation.properties.id as
-                                | string
-                                | undefined;
+                                string | undefined;
                             if (!nid || !nid.includes("/")) {
                                 toast.warning(
                                     "Nearest station has no OSM id; skipping 'same train line' filter.",
@@ -1037,8 +1036,7 @@ export const ZoneSidebar = () => {
                                                             if (
                                                                 buttonJustClicked
                                                             ) {
-                                                                buttonJustClicked =
-                                                                    false;
+                                                                buttonJustClicked = false;
                                                                 return;
                                                             }
 
@@ -1090,8 +1088,7 @@ export const ZoneSidebar = () => {
                                                         onClick={async () => {
                                                             if (!map) return;
 
-                                                            buttonJustClicked =
-                                                                true;
+                                                            buttonJustClicked = true;
 
                                                             setHidingZoneModeStationID(
                                                                 station
