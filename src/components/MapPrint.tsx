@@ -17,6 +17,9 @@ export const MapPrint = (props) => {
         return () => {
             map.removeControl(control);
         };
+        // The options come from constant JSX props; a new props object on every
+        // render must not re-create the print control
+        // eslint-disable-next-line @eslint-react/exhaustive-deps
     }, [map]);
 
     return null;

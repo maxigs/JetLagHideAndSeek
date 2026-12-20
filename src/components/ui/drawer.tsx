@@ -39,7 +39,9 @@ const DrawerContent = React.forwardRef<
     <DrawerPortal
         container={
             typeof document !== "undefined"
-                ? document.querySelector("#map-modal-dialog-container-leaflet")
+                ? // Inside the map container so drawers stay visible in fullscreen
+                  // eslint-disable-next-line @eslint-react/purity
+                  document.querySelector("#map-modal-dialog-container-leaflet")
                 : null
         }
     >

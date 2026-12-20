@@ -30,6 +30,9 @@ const AlertDialogContent = React.forwardRef<
     React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
 >(({ className, ...props }, ref) => (
     <AlertDialogPortal
+        // Inside the map container so dialogs stay visible in fullscreen;
+        // the element exists before any dialog opens
+        // eslint-disable-next-line @eslint-react/purity
         container={document.querySelector(
             "#map-modal-dialog-container-leaflet",
         )}

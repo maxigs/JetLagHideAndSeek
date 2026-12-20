@@ -146,8 +146,11 @@ export const MultiSelect = React.forwardRef<
         const [isAnimating, setIsAnimating] = React.useState(false);
 
         const debouncedSelectedValues = useDebounce(selectedValues, debounce);
+        // Report only when the debounced selection changes, with the latest
+        // onValueChange (a new function on most renders)
+        const emitValueChange = React.useEffectEvent(onValueChange);
         React.useEffect(() => {
-            onValueChange(debouncedSelectedValues);
+            emitValueChange(debouncedSelectedValues);
         }, [debouncedSelectedValues]);
 
         const handleInputKeyDown = (

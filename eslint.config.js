@@ -1,30 +1,23 @@
 import pluginJs from "@eslint/js";
+import eslintReact from "@eslint-react/eslint-plugin";
+import { defineConfig } from "eslint/config";
 import pluginImportAlias from "eslint-plugin-import-alias";
-import pluginReact from "eslint-plugin-react";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
 import tsconfig from "./tsconfig.json" with { type: "json" };
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
-    // Build output, generated files and local folders that are not code
+export default defineConfig(
+    // Build output, generated files and folders that are not code
     { ignores: ["dist/", ".astro/", "public/", "patches/"] },
-    { files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"] },
-    { languageOptions: { globals: globals.browser } },
-    pluginJs.configs.recommended,
-    ...tseslint.configs.recommended,
-    pluginReact.configs.flat.recommended,
     {
+        files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
+        extends: [pluginJs.configs.recommended, tseslint.configs.recommended],
+        languageOptions: { globals: globals.browser },
         plugins: {
             "import-alias": pluginImportAlias,
             "simple-import-sort": simpleImportSort,
-        },
-        settings: {
-            react: {
-                version: "19",
-            },
         },
         rules: {
             "import-alias/import-alias": [
@@ -39,10 +32,19 @@ export default [
                     ),
                 },
             ],
-            "react/react-in-jsx-scope": "off",
             "@typescript-eslint/no-explicit-any": "off", // Would be great to remove all `any` types...
             "simple-import-sort/imports": "error",
             "simple-import-sort/exports": "error",
         },
     },
-];
+    {
+        files: ["**/*.{jsx,tsx}"],
+        extends: [eslintReact.configs["recommended-typescript"]],
+    },
+    {
+        // shadcn/ui copies: forwardRef still works in React 19; keep the
+        // components close to upstream instead of rewriting every one
+        files: ["src/components/ui/**"],
+        rules: { "@eslint-react/no-forward-ref": "off" },
+    },
+);

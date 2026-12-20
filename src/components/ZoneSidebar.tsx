@@ -5,7 +5,7 @@ import L from "leaflet";
 import _ from "lodash";
 import { SidebarCloseIcon } from "lucide-react";
 import osmtogeojson from "osmtogeojson";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 import { DecimalInput } from "@/components/DecimalInput";
@@ -188,7 +188,7 @@ export const ZoneSidebar = () => {
                 return;
             }
 
-            let places: StationPlace[] = [];
+            let places: StationPlace[];
 
             if (!needsDefault) {
                 // Custom only
@@ -434,7 +434,7 @@ export const ZoneSidebar = () => {
                 }
             }
 
-            setStations(circles);
+            trainStations.set(circles);
             isLoading.set(false);
         };
 
@@ -448,15 +448,22 @@ export const ZoneSidebar = () => {
             });
         }
     }, [
+        map,
         $questionFinishedMapData,
         $displayHidingZones,
         $displayHidingZonesOptions,
         $hidingRadius,
+        $hidingRadiusUnits,
         useCustomStations,
         includeDefaultStations,
         $customStations,
         mergeDuplicates,
     ]);
+
+    // The drawing helpers are re-created on every render; the effect below
+    // calls their latest version without listing them as dependencies
+    const drawHidingZones = useEffectEvent(showGeoJSON);
+    const clearHidingZones = useEffectEvent(removeHidingZones);
 
     useEffect(() => {
         if (!map || isLoading.get()) return;
@@ -472,7 +479,7 @@ export const ZoneSidebar = () => {
                     hiderStation,
                     map,
                     stations,
-                    showGeoJSON,
+                    drawHidingZones,
                     $questionFinishedMapData,
                     $hidingRadius,
                 ).catch((error) => {
@@ -491,14 +498,15 @@ export const ZoneSidebar = () => {
             const activeStations = stations.filter(
                 (x) => !$disabledStations.includes(x.properties.properties.id),
             );
-            showGeoJSON(
+            drawHidingZones(
                 styleStations(activeStations, $displayHidingZonesStyle),
                 $displayHidingZonesStyle === "zones",
             );
         } else {
-            removeHidingZones();
+            clearHidingZones();
         }
     }, [
+        map,
         $disabledStations,
         $displayHidingZones,
         $displayHidingZonesStyle,

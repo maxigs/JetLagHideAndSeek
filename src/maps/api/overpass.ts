@@ -247,7 +247,7 @@ export const findPlacesInZone = async (
     alternatives: string[] = [],
     timeoutDuration: number = 0,
 ) => {
-    let query = "";
+    let query: string;
     const $polyGeoJSON = polyGeoJSON.get();
     if ($polyGeoJSON) {
         query = `

@@ -1,4 +1,4 @@
-import { type ComponentProps, useEffect, useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 import { Input } from "@/components/ui/input";
 import { formatDecimal, parseDecimal } from "@/lib/decimal";
@@ -21,12 +21,15 @@ export const DecimalInput = ({
 }) => {
     const [draft, setDraft] = useState(() => formatDecimal(value, "en"));
 
-    // Follow changes from outside (dragging a pin, loading a game)
-    useEffect(() => {
+    // Follow changes from outside (dragging a pin, loading a game),
+    // adjusted during render instead of in an effect (no extra render pass)
+    const [syncedValue, setSyncedValue] = useState(value);
+    if (syncedValue !== value) {
+        setSyncedValue(value);
         if (parseDecimal(draft) !== value) {
             setDraft(formatDecimal(value, "en"));
         }
-    }, [value]);
+    }
 
     return (
         <Input

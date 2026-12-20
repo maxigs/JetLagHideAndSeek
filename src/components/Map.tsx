@@ -5,7 +5,7 @@ import "leaflet-contextmenu";
 import { useStore } from "@nanostores/react";
 import * as turf from "@turf/turf";
 import L from "leaflet";
-import { useEffect, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { MapContainer, ScaleControl, TileLayer } from "react-leaflet";
 import { toast } from "react-toastify";
 
@@ -127,14 +127,8 @@ export const Map = ({ className }: { className?: string }) => {
     const $permanentOverlay = useStore(permanentOverlay);
     const map = useStore(leafletMapContext);
 
-    const followMeMarkerRef = useMemo(
-        () => ({ current: null as L.Marker | null }),
-        [],
-    );
-    const geoWatchIdRef = useMemo(
-        () => ({ current: null as number | null }),
-        [],
-    );
+    const followMeMarkerRef = useRef<L.Marker | null>(null);
+    const geoWatchIdRef = useRef<number | null>(null);
 
     const refreshQuestions = async (focus: boolean = false) => {
         if (!map) return;
@@ -391,13 +385,23 @@ export const Map = ({ className }: { className?: string }) => {
                 />
             </MapContainer>
         ),
+        // Re-creating the MapContainer re-mounts Leaflet: only do it when the
+        // tiles change. The start position and the rest are only read when
+        // the map is first created.
+        // eslint-disable-next-line @eslint-react/exhaustive-deps
         [map, $baseTileLayer, $thunderforestApiKey],
+    );
+
+    // Effects below call the latest refreshQuestions without re-running
+    // whenever it is re-created (it is a new function on every render)
+    const onRefreshQuestions = useEffectEvent((focus: boolean) =>
+        refreshQuestions(focus),
     );
 
     useEffect(() => {
         if (!map) return;
 
-        refreshQuestions(true);
+        onRefreshQuestions(true);
     }, [$questions, map, $hiderMode]);
 
     useEffect(() => {
@@ -412,7 +416,7 @@ export const Map = ({ className }: { className?: string }) => {
             });
             if (layerCount > 1) {
                 console.log("Too many layers, refreshing...");
-                refreshQuestions(false);
+                onRefreshQuestions(false);
             }
         }, 1000);
 

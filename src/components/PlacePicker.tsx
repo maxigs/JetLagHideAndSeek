@@ -67,29 +67,48 @@ export const PlacePicker = ({
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState("");
     const debouncedValue = useDebounce<string>(inputValue);
-    const [results, setResults] = useState<OpenStreetMap[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(false);
+
+    // The latest search result, with the query it belongs to. Results,
+    // loading and error are derived from it, and an older, slower response
+    // cannot overwrite a newer one.
+    const [search, setSearch] = useState<{
+        query: string;
+        results: OpenStreetMap[];
+        failed: boolean;
+    }>({ query: "", results: [], failed: false });
 
     useEffect(() => {
-        if (debouncedValue === "") {
-            setResults([]);
-            return;
-        } else {
-            setLoading(true);
-            setResults([]);
-            geocode(debouncedValue, "en")
-                .then((x) => {
-                    setResults(x);
-                    setLoading(false);
-                })
-                .catch((e) => {
-                    console.log(e);
-                    setError(true);
-                    setLoading(false);
-                });
-        }
+        if (debouncedValue === "") return;
+        let cancelled = false;
+        geocode(debouncedValue, "en")
+            .then((x) => {
+                if (!cancelled) {
+                    setSearch({
+                        query: debouncedValue,
+                        results: x,
+                        failed: false,
+                    });
+                }
+            })
+            .catch((e) => {
+                console.log(e);
+                if (!cancelled) {
+                    setSearch({
+                        query: debouncedValue,
+                        results: [],
+                        failed: true,
+                    });
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [debouncedValue]);
+
+    const searchDone = search.query === debouncedValue;
+    const results = debouncedValue !== "" && searchDone ? search.results : [];
+    const searching = debouncedValue !== "" && !searchDone;
+    const error = debouncedValue !== "" && searchDone && search.failed;
 
     const _placeLabels = results.map((r) => determineName(r));
     const _placeLabelCounts: Record<string, number> = {};
@@ -291,7 +310,7 @@ export const PlacePicker = ({
                     />
                     <CommandList>
                         <CommandEmpty>
-                            {loading ? (
+                            {searching ? (
                                 <>Loading...</>
                             ) : error ? (
                                 <>

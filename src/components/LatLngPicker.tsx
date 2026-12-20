@@ -104,30 +104,50 @@ const LatLngEditForm = ({
 }) => {
     const [inputValue, setInputValue] = useState("");
     const debouncedValue = useDebounce<string>(inputValue);
-    const [results, setResults] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(false);
     const $allowGooglePlusCodes = useStore(allowGooglePlusCodes);
     const googlePlusCodesRef = useRef<HTMLInputElement>(null);
 
+    // The latest search result, with the query it belongs to. Results,
+    // loading and error are derived from it, and an older, slower response
+    // cannot overwrite a newer one.
+    const [search, setSearch] = useState<{
+        query: string;
+        results: any[];
+        failed: boolean;
+    }>({ query: "", results: [], failed: false });
+
     useEffect(() => {
-        if (debouncedValue === "") {
-            setResults([]);
-            return;
-        } else {
-            setLoading(true);
-            setResults([]);
-            geocode(debouncedValue, "en", false)
-                .then((x) => {
-                    setResults(x);
-                    setLoading(false);
-                })
-                .catch(() => {
-                    setError(true);
-                    setLoading(false);
-                });
-        }
+        if (debouncedValue === "") return;
+        let cancelled = false;
+        geocode(debouncedValue, "en", false)
+            .then((x) => {
+                if (!cancelled) {
+                    setSearch({
+                        query: debouncedValue,
+                        results: x,
+                        failed: false,
+                    });
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setSearch({
+                        query: debouncedValue,
+                        results: [],
+                        failed: true,
+                    });
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [debouncedValue]);
+
+    const searchDone = search.query === debouncedValue;
+    const results = debouncedValue !== "" && searchDone ? search.results : [];
+    const searching = debouncedValue !== "" && !searchDone;
+    const error = debouncedValue !== "" && searchDone && search.failed;
 
     const _latlngLabels = results.map((r) => determineName(r));
     const _latlngLabelCounts: Record<string, number> = {};
@@ -154,7 +174,7 @@ const LatLngEditForm = ({
                 />
                 <CommandList>
                     <CommandEmpty>
-                        {loading
+                        {loading || searching
                             ? "Loading..."
                             : error
                               ? "Error loading places."

@@ -2,6 +2,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
 
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 type Options<T extends string> = Partial<Record<T, string>>;
@@ -11,19 +12,7 @@ const FALLBACK_SCROLL_STEP_PX = 32;
 
 // Hover-capable pointer = desktop/laptop. Touch devices scroll natively and
 // cannot hover, so the scroll arrows are pointless there.
-const useCanHover = () => {
-    const [canHover, setCanHover] = React.useState(false);
-
-    React.useEffect(() => {
-        const mql = window.matchMedia("(hover: hover) and (pointer: fine)");
-        const onChange = () => setCanHover(mql.matches);
-        mql.addEventListener("change", onChange);
-        setCanHover(mql.matches);
-        return () => mql.removeEventListener("change", onChange);
-    }, []);
-
-    return canHover;
-};
+const useCanHover = () => useMediaQuery("(hover: hover) and (pointer: fine)");
 
 const Select = <T extends string>({
     trigger,

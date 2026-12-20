@@ -1,7 +1,13 @@
 import { useStore } from "@nanostores/react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+    type ReactNode,
+    useEffect,
+    useEffectEvent,
+    useRef,
+    useState,
+} from "react";
 
 import {
     AlertDialog,
@@ -951,8 +957,8 @@ export const TutorialDialog = () => {
             );
             const dialogHeight = dialogRect.height || 400;
 
-            let finalX = 0;
-            let finalY = 0;
+            let finalX: number;
+            let finalY: number;
 
             // On mobile, use simpler positioning logic
             if (isMobile) {
@@ -1067,42 +1073,48 @@ export const TutorialDialog = () => {
         }, 300);
 
         return () => clearTimeout(timeoutId);
-    }, [$tutorialStep, $showTutorial]);
+    }, [
+        $tutorialStep,
+        $showTutorial,
+        currentTutorialStep.position,
+        currentTutorialStep.targetSelector,
+    ]);
+
+    // Reads the current step and handlers without re-subscribing on each render
+    const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+        switch (event.key) {
+            case "ArrowRight":
+            case "ArrowDown":
+                event.preventDefault();
+                handleNext();
+                break;
+            case "ArrowLeft":
+            case "ArrowUp":
+                event.preventDefault();
+                handlePrevious();
+                break;
+            case "Escape":
+                event.preventDefault();
+                handleClose();
+                break;
+            case "Enter":
+            case " ":
+                event.preventDefault();
+                if ($tutorialStep === tutorialSteps.length - 1) {
+                    handleClose();
+                } else {
+                    handleNext();
+                }
+                break;
+        }
+    });
 
     useEffect(() => {
         if (!$showTutorial) return;
 
-        const handleKeyDown = (event: KeyboardEvent) => {
-            switch (event.key) {
-                case "ArrowRight":
-                case "ArrowDown":
-                    event.preventDefault();
-                    handleNext();
-                    break;
-                case "ArrowLeft":
-                case "ArrowUp":
-                    event.preventDefault();
-                    handlePrevious();
-                    break;
-                case "Escape":
-                    event.preventDefault();
-                    handleClose();
-                    break;
-                case "Enter":
-                case " ":
-                    event.preventDefault();
-                    if ($tutorialStep === tutorialSteps.length - 1) {
-                        handleClose();
-                    } else {
-                        handleNext();
-                    }
-                    break;
-            }
-        };
-
         document.addEventListener("keydown", handleKeyDown);
         return () => document.removeEventListener("keydown", handleKeyDown);
-    }, [$showTutorial, $tutorialStep]);
+    }, [$showTutorial]);
 
     return (
         <>
@@ -1139,9 +1151,9 @@ export const TutorialDialog = () => {
                         </div>
 
                         <div className="flex space-x-2">
-                            {tutorialSteps.map((_, index) => (
+                            {tutorialSteps.map((step, index) => (
                                 <div
-                                    key={index}
+                                    key={step.title}
                                     className={`h-2 rounded-full flex-1 ${
                                         index <= $tutorialStep
                                             ? "bg-blue-500"

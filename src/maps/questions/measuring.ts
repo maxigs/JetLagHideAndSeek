@@ -439,7 +439,7 @@ export const hiderifyMeasuring = async (question: MeasuringQuestion) => {
     const $mapGeoJSON = mapGeoJSON.get();
     if ($mapGeoJSON === null) return question;
 
-    let feature = null;
+    let feature;
 
     try {
         feature = holedMask((await adjustPerMeasuring(question, $mapGeoJSON))!);

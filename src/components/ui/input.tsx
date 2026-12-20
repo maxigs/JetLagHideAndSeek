@@ -31,19 +31,28 @@ const Input = React.forwardRef<HTMLInputElement, DebouncedInputProps>(
         const [internalValue, setInternalValue] = React.useState(value ?? "");
         const debouncedValue = useDebounce(internalValue, debounce);
 
+        // Reads the latest value/onChange without re-running the effect below
+        const emitChange = React.useEffectEvent(
+            (next: typeof debouncedValue) => {
+                if (next !== value && onChange) {
+                    const event = {
+                        ...({} as React.ChangeEvent<HTMLInputElement>),
+                        target: { value: next },
+                    };
+                    onChange(event as React.ChangeEvent<HTMLInputElement>);
+                }
+            },
+        );
         React.useEffect(() => {
-            if (debouncedValue !== value && onChange) {
-                const event = {
-                    ...({} as React.ChangeEvent<HTMLInputElement>),
-                    target: { value: debouncedValue },
-                };
-                onChange(event as React.ChangeEvent<HTMLInputElement>);
-            }
+            emitChange(debouncedValue);
         }, [debouncedValue]);
 
-        React.useEffect(() => {
+        // Follow outside changes, adjusted during render instead of in an effect
+        const [syncedValue, setSyncedValue] = React.useState(value);
+        if (syncedValue !== value) {
+            setSyncedValue(value);
             setInternalValue(value ?? "");
-        }, [value]);
+        }
 
         return (
             <RawInput

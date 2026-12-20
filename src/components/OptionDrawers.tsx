@@ -74,24 +74,24 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
     const $customInitPref = useStore(customInitPreference);
     const $overpassHost = useStore(overpassHost);
     const $overpassCustomHost = useStore(overpassCustomHost);
-    const lastDefaultUnit = useRef($defaultUnit);
-    const hasSyncedInitialUnit = useRef(false);
-    const [isOptionsOpen, setOptionsOpen] = useState(false);
+    const lastDefaultUnitRef = useRef($defaultUnit);
+    const hasSyncedInitialUnitRef = useRef(false);
+    const [isOptionsOpen, setIsOptionsOpen] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const currentDefault = $defaultUnit;
 
-        if (!hasSyncedInitialUnit.current) {
-            hasSyncedInitialUnit.current = true;
+        if (!hasSyncedInitialUnitRef.current) {
+            hasSyncedInitialUnitRef.current = true;
             if (hidingRadiusUnits.get() !== currentDefault) {
                 hidingRadiusUnits.set(currentDefault);
             }
-        } else if (lastDefaultUnit.current !== currentDefault) {
+        } else if (lastDefaultUnitRef.current !== currentDefault) {
             hidingRadiusUnits.set(currentDefault);
         }
 
-        lastDefaultUnit.current = currentDefault;
+        lastDefaultUnitRef.current = currentDefault;
     }, [$defaultUnit]);
 
     // Load a game shared by link (once, on page load)
@@ -146,7 +146,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
             >
                 Tutorial
             </Button>
-            <Drawer open={isOptionsOpen} onOpenChange={setOptionsOpen}>
+            <Drawer open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
                 <DrawerTrigger className="w-24" asChild>
                     <Button
                         className="w-24 shadow-md"

@@ -390,7 +390,7 @@ export const hiderifyMatching = async (question: MatchingQuestion) => {
     const $mapGeoJSON = mapGeoJSON.get();
     if ($mapGeoJSON === null) return question;
 
-    let feature = null;
+    let feature;
 
     try {
         feature = holedMask((await adjustPerMatching(question, $mapGeoJSON))!);

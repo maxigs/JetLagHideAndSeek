@@ -54,10 +54,7 @@ export const ThermometerQuestionComponent = ({
     const [distanceValue, setDistanceValue] = useState<number | null>(null);
 
     useEffect(() => {
-        if (!hasCoords) {
-            setDistanceValue(null);
-            return;
-        }
+        if (!hasCoords) return;
 
         let cancelled = false;
         arcDistance(
@@ -72,6 +69,8 @@ export const ThermometerQuestionComponent = ({
             cancelled = true;
         };
     }, [data.latA, data.lngA, data.latB, data.lngB, DISTANCE_UNIT, hasCoords]);
+
+    const distance = hasCoords ? distanceValue : null;
 
     const unitLabel =
         DISTANCE_UNIT === "meters"
@@ -121,11 +120,11 @@ export const ThermometerQuestionComponent = ({
                 disabled={!data.drag || $isLoading}
             />
 
-            {distanceValue !== null && (
+            {distance !== null && (
                 <div className="px-2 text-sm text-muted-foreground">
                     Distance:{" "}
                     <span className="font-medium text-foreground">
-                        {distanceValue.toFixed(3)} {unitLabel}
+                        {distance.toFixed(3)} {unitLabel}
                     </span>
                 </div>
             )}

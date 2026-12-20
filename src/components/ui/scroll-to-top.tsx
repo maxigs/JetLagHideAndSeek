@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useCallback, useSyncExternalStore } from "react";
 import { MdOutlineVerticalAlignTop } from "react-icons/md";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -13,32 +13,27 @@ export function ScrollToTop({
     scrollTo?: number;
     element?: RefObject<HTMLDivElement | null>;
 }) {
-    const [visible, setVisible] = useState(false);
-
-    useEffect(() => {
-        const onScroll = () => {
-            if (element) {
-                if (!element.current) return;
-                setVisible(element.current.scrollTop >= (minHeight ?? 0));
-            } else {
-                setVisible(
-                    document.documentElement.scrollTop >= (minHeight ?? 0),
-                );
-            }
-        };
-
-        onScroll();
-
-        if (element) {
-            if (!element.current) return;
-            element.current.addEventListener("scroll", onScroll);
-            return () =>
-                element.current?.removeEventListener("scroll", onScroll);
-        }
-
-        document.addEventListener("scroll", onScroll);
-        return () => document.removeEventListener("scroll", onScroll);
-    }, []);
+    // The scroll position is outside state: subscribe to it instead of
+    // copying it into React state in an effect
+    const subscribe = useCallback(
+        (onChange: () => void) => {
+            const target = element ? element.current : document;
+            if (!target) return () => {};
+            target.addEventListener("scroll", onChange);
+            return () => target.removeEventListener("scroll", onChange);
+        },
+        [element],
+    );
+    const visible = useSyncExternalStore(
+        subscribe,
+        () => {
+            const top = element
+                ? (element.current?.scrollTop ?? 0)
+                : document.documentElement.scrollTop;
+            return top >= (minHeight ?? 0);
+        },
+        () => false,
+    );
 
     return (
         <>
