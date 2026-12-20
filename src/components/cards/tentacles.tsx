@@ -2,10 +2,10 @@ import { useStore } from "@nanostores/react";
 import * as turf from "@turf/turf";
 import { Suspense, use, useEffect, useState } from "react";
 
+import { DecimalInput } from "@/components/DecimalInput";
 import { LatitudeLongitude } from "@/components/LatLngPicker";
 import PresetsDialog from "@/components/PresetsDialog";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import {
     MENU_ITEM_CLASSNAME,
@@ -72,14 +72,11 @@ export const TentacleQuestionComponent = ({
         >
             <SidebarMenuItem>
                 <div className={cn(MENU_ITEM_CLASSNAME, "gap-2 flex flex-row")}>
-                    <Input
-                        type="number"
+                    <DecimalInput
                         className="rounded-md p-2 w-16"
                         value={data.radius}
-                        onChange={(e) =>
-                            questionModified(
-                                (data.radius = parseFloat(e.target.value)),
-                            )
+                        onValueChange={(value) =>
+                            questionModified((data.radius = value))
                         }
                         disabled={!data.drag || $isLoading}
                     />

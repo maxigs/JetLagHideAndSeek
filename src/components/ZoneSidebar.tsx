@@ -8,6 +8,7 @@ import osmtogeojson from "osmtogeojson";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
+import { DecimalInput } from "@/components/DecimalInput";
 import {
     Sidebar,
     SidebarContent,
@@ -843,15 +844,12 @@ export const ZoneSidebar = () => {
                                         "gap-2 flex flex-row",
                                     )}
                                 >
-                                    <Input
-                                        type="number"
+                                    <DecimalInput
                                         className="rounded-md p-2 w-16"
                                         value={$hidingRadius}
-                                        onChange={(e) => {
-                                            hidingRadius.set(
-                                                parseFloat(e.target.value),
-                                            );
-                                        }}
+                                        onValueChange={(value) =>
+                                            hidingRadius.set(value)
+                                        }
                                         disabled={$isLoading}
                                     />
                                     <UnitSelect

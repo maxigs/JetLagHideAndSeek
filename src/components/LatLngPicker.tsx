@@ -9,6 +9,7 @@ import { OpenLocationCode } from "open-location-code";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
+import { DecimalInput } from "@/components/DecimalInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -183,19 +184,15 @@ const LatLngEditForm = ({
             </Command>
             <div className="flex gap-2 items-center">
                 <Label className="min-w-16">Latitude</Label>
-                <Input
-                    type="number"
+                <DecimalInput
                     value={Math.abs(latitude)}
-                    min={0}
                     max={90}
-                    onChange={(e) => {
-                        if (isNaN(parseFloat(e.target.value))) return;
+                    onValueChange={(value) =>
                         onChange(
-                            parseFloat(e.target.value) *
-                                (latitude !== 0 ? Math.sign(latitude) : -1),
+                            value * (latitude !== 0 ? Math.sign(latitude) : -1),
                             null,
-                        );
-                    }}
+                        )
+                    }
                     disabled={disabled}
                 />
                 <Button
@@ -208,19 +205,16 @@ const LatLngEditForm = ({
             </div>
             <div className="flex gap-2 items-center">
                 <Label className="min-w-16">Longitude</Label>
-                <Input
-                    type="number"
+                <DecimalInput
                     value={Math.abs(longitude)}
-                    min={0}
                     max={180}
-                    onChange={(e) => {
-                        if (isNaN(parseFloat(e.target.value))) return;
+                    onValueChange={(value) =>
                         onChange(
                             null,
-                            parseFloat(e.target.value) *
+                            value *
                                 (longitude !== 0 ? Math.sign(longitude) : -1),
-                        );
-                    }}
+                        )
+                    }
                     disabled={disabled}
                 />
                 <Button
