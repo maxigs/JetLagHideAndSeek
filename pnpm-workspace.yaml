@@ -2,3 +2,7 @@ allowBuilds:
     "@vaadin/vaadin-usage-statistics": true
     esbuild: true
     sharp: true
+
+overrides:
+    # osmtogeojson pins an old xmldom with known advisories; 0.8.x is compatible
+    "@xmldom/xmldom": "^0.8.15"
