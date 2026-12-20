@@ -1,9 +1,24 @@
 // @ts-check
+import process from "node:process";
+
 import partytown from "@astrojs/partytown";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { AstroPWAIntegration } from "@vite-pwa/astro";
 import { defineConfig } from "astro/config";
+
+// Where the site is served (see DEPLOY.md). In order:
+// - SITE_URL, set by hand (e.g. for a custom domain)
+// - CI_PAGES_URL, set automatically by GitLab CI, e.g.
+//   https://<user>.gitlab.io/JetLagHideAndSeek or https://<project>-<id>.gitlab.io
+// - the original GitHub Pages site
+const pagesUrl = new URL(
+    process.env.SITE_URL ||
+        process.env.CI_PAGES_URL ||
+        "https://taibeled.github.io/JetLagHideAndSeek",
+);
+const site = pagesUrl.origin;
+const base = pagesUrl.pathname.replace(/\/+$/, "") || "/";
 
 // https://astro.build/config
 export default defineConfig({
@@ -52,12 +67,12 @@ export default defineConfig({
             },
         }),
     ],
-    devToolbar: {
-        enabled: false,
-    },
-    site: "https://taibeled.github.io",
-    base: "JetLagHideAndSeek",
     vite: {
         plugins: [tailwindcss()],
     },
+    devToolbar: {
+        enabled: false,
+    },
+    site,
+    base,
 });
