@@ -83,23 +83,42 @@ function parseGeoJSON(obj: any): CustomStation[] {
     return stations;
 }
 
+/** Text between the first <tag> and its </tag> at or after `from` (case-insensitive) */
+function between(
+    text: string,
+    lower: string,
+    tag: string,
+    from = 0,
+): { content: string; end: number } | null {
+    const open = lower.indexOf(`<${tag}>`, from);
+    if (open === -1) return null;
+    const start = open + tag.length + 2;
+    const close = lower.indexOf(`</${tag}>`, start);
+    if (close === -1) return null;
+    return { content: text.slice(start, close), end: close };
+}
+
 function parseKML(text: string): CustomStation[] {
-    // Really light-weight parser for Point Placemarks; works for Google MyMaps export
+    // Light-weight parser for Point Placemarks; works for Google MyMaps export.
+    // Plain index searches (no backtracking regexes), so large or broken files
+    // cannot freeze the page.
     const stations: CustomStation[] = [];
     const placemarks = text.split(/<Placemark[\s>]/i).slice(1);
     for (const pm of placemarks) {
-        const nameMatch = pm.match(/<name>([\s\S]*?)<\/name>/i);
-        const coordsMatch = pm.match(
-            /<Point>[\s\S]*?<coordinates>([\s\S]*?)<\/coordinates>[\s\S]*?<\/Point>/i,
-        );
-        if (!coordsMatch) continue;
+        const lower = pm.toLowerCase();
+        const point = between(pm, lower, "point");
+        const coords =
+            point &&
+            between(point.content, point.content.toLowerCase(), "coordinates");
+        if (!coords) continue;
         // coordinates are lng,lat[,alt]
-        const coordStr = coordsMatch[1].trim().split(/\s+/)[0];
+        const coordStr = coords.content.trim().split(/\s+/)[0];
         const parts = coordStr.split(",");
         const lng = parseFloat(parts[0]);
         const lat = parseFloat(parts[1]);
         if (!isFinite(lat) || !isFinite(lng)) continue;
-        const name = nameMatch ? nameMatch[1].trim() : undefined;
+        const nameMatch = between(pm, lower, "name");
+        const name = nameMatch ? nameMatch.content.trim() : undefined;
         const id = `${lat},${lng}`;
         stations.push({ id, name, lat, lng });
     }

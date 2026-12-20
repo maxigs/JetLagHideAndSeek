@@ -54,11 +54,42 @@ export const decompress = async (
 
     const cs = new DecompressionStream(encoding);
     const writer = cs.writable.getWriter();
-    writer.write(bytes);
-    writer.close();
-    const arrayBuffer = await new Response(cs.readable).arrayBuffer();
-    return new TextDecoder().decode(arrayBuffer);
+    // Rejected when reading stops early (too large); the error comes from there
+    writer.write(bytes).catch(() => {});
+    writer.close().catch(() => {});
+    return readStreamText(cs.readable);
 };
+
+/** Largest download or decompressed text the app accepts (20 MB) */
+export const MAX_DATA_BYTES = 20_000_000;
+
+/**
+ * Read a stream as UTF-8 text, but stop with an error after `maxBytes`.
+ * Protects against huge downloads and decompression bombs.
+ */
+export const readStreamText = async (
+    stream: ReadableStream<Uint8Array>,
+    maxBytes = MAX_DATA_BYTES,
+): Promise<string> => {
+    const reader = stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > maxBytes) {
+            await reader.cancel();
+            throw new Error("The game data is too large (over 20 MB).");
+        }
+        chunks.push(value);
+    }
+    return new Blob(chunks as BlobPart[]).text();
+};
+
+/** Body of a fetch response as text, limited like readStreamText */
+export const readResponseText = (response: Response): Promise<string> =>
+    response.body ? readStreamText(response.body) : response.text();
 
 export async function uploadToPastebin(
     apiKey: string,

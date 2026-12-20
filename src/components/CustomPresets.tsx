@@ -10,7 +10,9 @@ import {
     saveCustomPreset,
     updateCustomPreset,
 } from "@/lib/context";
-import { questionModified } from "@/lib/context";
+import { questionModified, questions } from "@/lib/context";
+import { hasUnsafeKeys } from "@/lib/game-schema";
+import { questionSchema } from "@/maps/schema";
 
 type Props = {
     data: any;
@@ -21,6 +23,31 @@ const safeClone = (v: any) =>
     typeof structuredClone !== "undefined"
         ? structuredClone(v)
         : JSON.parse(JSON.stringify(v));
+
+/**
+ * Copy preset fields into a question's data, but only if the question is
+ * still valid afterwards (presets can come from shared links or the
+ * clipboard). Returns whether it was applied.
+ */
+const applyPresetData = (data: any, presetData: unknown): boolean => {
+    if (
+        typeof presetData !== "object" ||
+        presetData === null ||
+        hasUnsafeKeys(presetData)
+    ) {
+        return false;
+    }
+    const question = questions.get().find((q) => q.data === data);
+    if (!question) return false;
+    const candidate = questionSchema.safeParse({
+        ...question,
+        data: { ...data, ...safeClone(presetData) },
+    });
+    if (!candidate.success) return false;
+    Object.assign(data, candidate.data.data);
+    questionModified();
+    return true;
+};
 
 const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
     const $presets = useStore(customPresets);
@@ -43,12 +70,10 @@ const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
 
     const handleLoad = (preset: CustomPreset) => {
         // copy fields from preset.data into the question data so user can deviate
-        const src = safeClone(preset.data);
-        Object.keys(src).forEach((k) => {
-            (data as any)[k] = src[k];
-        });
-        // ensure nested objects replaced where appropriate (geo etc)
-        questionModified();
+        if (!applyPresetData(data, preset.data)) {
+            toast.error("This preset doesn't fit this question.");
+            return;
+        }
         toast.info(`Loaded preset "${preset.name}"`);
     };
 
@@ -91,11 +116,10 @@ const CustomPresets: React.FC<Props> = ({ data, presetTypeHint }) => {
                 toast.error("Clipboard JSON is not a preset (missing data)");
                 return;
             }
-            const src = safeClone(payload.data);
-            Object.keys(src).forEach((k) => {
-                (data as any)[k] = src[k];
-            });
-            questionModified();
+            if (!applyPresetData(data, payload.data)) {
+                toast.error("This preset doesn't fit this question.");
+                return;
+            }
             toast.info(`Applied preset "${payload.name ?? "from clipboard"}"`);
         } catch {
             toast.error("Could not read or parse clipboard JSON");

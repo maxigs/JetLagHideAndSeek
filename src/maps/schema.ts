@@ -21,7 +21,7 @@ export const determineUnionizedStrings = (
     return [];
 };
 
-const unitsSchema = z.union([
+export const unitsSchema = z.union([
     z.literal("miles"),
     z.literal("kilometers"),
     z.literal("meters"),

@@ -10,7 +10,6 @@ import {
     DrawerTrigger,
 } from "@/components/ui/drawer";
 import {
-    additionalMapGeoLocations,
     allowGooglePlusCodes,
     alwaysUsePastebin,
     animateMapMovements,
@@ -18,44 +17,33 @@ import {
     autoZoom,
     baseTileLayer,
     customInitPreference,
-    customPresets,
-    customStations,
     defaultCustomQuestions,
     defaultUnit,
-    disabledStations,
-    displayHidingZonesOptions,
     followMe,
     hiderMode,
-    hidingRadius,
     hidingRadiusUnits,
     hidingZone,
-    includeDefaultStations,
     leafletMapContext,
-    mapGeoJSON,
-    mapGeoLocation,
     overpassCustomHost,
     overpassHost,
     pastebinApiKey,
     permanentOverlay,
     planningModeEnabled,
-    polyGeoJSON,
     questions,
     save,
     showTutorial,
     thunderforestApiKey,
     triggerLocalRefresh,
-    useCustomStations,
 } from "@/lib/context";
 import {
-    cn,
-    compress,
-    decompress,
-    fetchFromPastebin,
-    shareOrFallback,
-    uploadToPastebin,
-} from "@/lib/utils";
+    loadFromFile,
+    loadGameFromUrlParams,
+    loadHidingZone,
+    saveToFile,
+    shareHidingZone,
+} from "@/lib/game-file";
+import { cn } from "@/lib/utils";
 import { OVERPASS_HOSTS } from "@/maps/api/constants";
-import { questionsSchema } from "@/maps/schema";
 
 import { LatitudeLongitude } from "./LatLngPicker";
 import { Button } from "./ui/button";
@@ -70,11 +58,6 @@ import {
     SidebarMenuItem,
 } from "./ui/sidebar-l";
 import { UnitSelect } from "./UnitSelect";
-
-const HIDING_ZONE_URL_PARAM = "hz";
-const HIDING_ZONE_COMPRESSED_URL_PARAM = "hzc";
-const PASTEBIN_URL_PARAM = "pb";
-const FETCH_URL_PARAM = "url";
 
 export const OptionDrawers = ({ className }: { className?: string }) => {
     useStore(triggerLocalRefresh);
@@ -115,242 +98,10 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
         lastDefaultUnit.current = currentDefault;
     }, [$defaultUnit]);
 
+    // Load a game shared by link (once, on page load)
     useEffect(() => {
-        const params = new URL(window.location.toString()).searchParams;
-        const hidingZoneOld = params.get(HIDING_ZONE_URL_PARAM);
-        const hidingZoneCompressed = params.get(
-            HIDING_ZONE_COMPRESSED_URL_PARAM,
-        );
-        const pastebinId = params.get(PASTEBIN_URL_PARAM);
-        const fetchUrl = params.get(FETCH_URL_PARAM);
-
-        if (hidingZoneOld !== null) {
-            // Legacy base64 encoding
-            try {
-                loadHidingZone(atob(hidingZoneOld));
-                // Remove hiding zone parameter after initial load
-                window.history.replaceState({}, "", window.location.pathname);
-            } catch (e) {
-                toast.error(`Invalid hiding zone settings: ${e}`);
-            }
-        } else if (hidingZoneCompressed !== null) {
-            // Modern compressed format
-            decompress(hidingZoneCompressed).then((data) => {
-                try {
-                    loadHidingZone(data);
-                    // Remove hiding zone parameter after initial load
-                    window.history.replaceState(
-                        {},
-                        "",
-                        window.location.pathname,
-                    );
-                } catch (e) {
-                    toast.error(`Invalid hiding zone settings: ${e}`);
-                }
-            });
-        } else if (pastebinId !== null) {
-            fetchFromPastebin(pastebinId)
-                .then((data) => {
-                    try {
-                        loadHidingZone(data);
-                        // Remove pb parameter after initial load
-                        window.history.replaceState(
-                            {},
-                            "",
-                            window.location.pathname,
-                        );
-                        toast.success(
-                            "Successfully loaded data from Pastebin link!",
-                        );
-                    } catch (e) {
-                        toast.error(`Invalid data from Pastebin: ${e}`);
-                    }
-                })
-                .catch((error) => {
-                    console.error("Failed to fetch from Pastebin:", error);
-                    toast.error(
-                        `Failed to load from Pastebin: ${error.message}`,
-                    );
-                });
-        } else if (fetchUrl !== null) {
-            fetch(fetchUrl)
-                .then((response) => {
-                    if (!response.ok)
-                        throw `${response.status} ${response.statusText}`;
-                    return response.text();
-                })
-                .then((data) => {
-                    try {
-                        loadHidingZone(data);
-                        // Remove url parameter after initial load
-                        window.history.replaceState(
-                            {},
-                            "",
-                            window.location.pathname,
-                        );
-                        toast.success(
-                            `Successfully loaded data from ${fetchUrl}`,
-                        );
-                    } catch (e) {
-                        toast.error(`Invalid data from ${fetchUrl}: ${e}`);
-                    }
-                })
-                .catch((error) => {
-                    console.error(`Failed to fetch from ${fetchUrl}:`, error);
-                    toast.error(
-                        `Failed to load from ${fetchUrl}: ${error.message}`,
-                    );
-                });
-        }
+        loadGameFromUrlParams();
     }, []);
-
-    const loadHidingZone = (hidingZone: string) => {
-        try {
-            const geojson = JSON.parse(hidingZone);
-
-            if (
-                geojson.properties &&
-                geojson.properties.isHidingZone === true
-            ) {
-                questions.set(
-                    questionsSchema.parse(geojson.properties.questions ?? []),
-                );
-                mapGeoLocation.set(geojson);
-                mapGeoJSON.set(null);
-                polyGeoJSON.set(null);
-
-                if (geojson.alternateLocations) {
-                    additionalMapGeoLocations.set(geojson.alternateLocations);
-                } else {
-                    additionalMapGeoLocations.set([]);
-                }
-            } else {
-                if (geojson.questions) {
-                    questions.set(questionsSchema.parse(geojson.questions));
-                    delete geojson.questions;
-
-                    mapGeoJSON.set(geojson);
-                    polyGeoJSON.set(geojson);
-                } else {
-                    questions.set([]);
-                    mapGeoJSON.set(geojson);
-                    polyGeoJSON.set(geojson);
-                }
-            }
-
-            const incomingPresets =
-                geojson.presets ?? geojson.properties?.presets;
-            if (incomingPresets && Array.isArray(incomingPresets)) {
-                try {
-                    const normalized = (incomingPresets as any[])
-                        .filter((p) => p && p.data)
-                        .map((p) => {
-                            return {
-                                id:
-                                    p.id ??
-                                    (typeof crypto !== "undefined" &&
-                                    typeof (crypto as any).randomUUID ===
-                                        "function"
-                                        ? (crypto as any).randomUUID()
-                                        : String(Date.now()) + Math.random()),
-                                name: p.name ?? "Imported preset",
-                                type: p.type ?? "custom",
-                                data: p.data,
-                                createdAt:
-                                    p.createdAt ?? new Date().toISOString(),
-                            };
-                        });
-                    if (normalized.length > 0) {
-                        customPresets.set(normalized);
-                        toast.info(`Imported ${normalized.length} preset(s)`);
-                    }
-                } catch (err) {
-                    console.warn("Failed to import presets", err);
-                }
-            }
-
-            if (
-                geojson.disabledStations !== null &&
-                geojson.disabledStations.constructor === Array
-            ) {
-                disabledStations.set(geojson.disabledStations);
-            }
-
-            if (geojson.hidingRadius !== null) {
-                hidingRadius.set(geojson.hidingRadius);
-            }
-
-            if (geojson.zoneOptions) {
-                displayHidingZonesOptions.set(geojson.zoneOptions ?? []);
-            }
-
-            if (typeof geojson.useCustomStations === "boolean") {
-                useCustomStations.set(geojson.useCustomStations);
-            }
-
-            if (
-                geojson.customStations &&
-                geojson.customStations.constructor === Array
-            ) {
-                customStations.set(geojson.customStations);
-            }
-
-            if (typeof geojson.includeDefaultStations === "boolean") {
-                includeDefaultStations.set(geojson.includeDefaultStations);
-            }
-
-            if (geojson.permanentOverlay) {
-                permanentOverlay.set(geojson.permanentOverlay);
-            } else {
-                permanentOverlay.set(null);
-            }
-
-            toast.success("Hiding zone loaded successfully", {
-                autoClose: 2000,
-            });
-        } catch (e) {
-            toast.error(`Invalid hiding zone settings: ${e}`);
-        }
-    };
-
-    const saveToFile = () => {
-        try {
-            const data = JSON.stringify($hidingZone, null, 2);
-            const blob = new Blob([data], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            const timestamp = new Date()
-                .toISOString()
-                .replace(/[:.]/g, "-")
-                .slice(0, 19);
-            a.download = `jetlag-hiding-zone-${timestamp}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            toast.success("Hiding zone saved to file", { autoClose: 2000 });
-        } catch (e) {
-            console.error("Failed to save file:", e);
-            toast.error(`Failed to save file: ${e}`);
-        }
-    };
-
-    const loadFromFile = (file: File) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const result = event.target?.result;
-            if (typeof result === "string") {
-                loadHidingZone(result);
-            } else {
-                toast.error("Failed to read file");
-            }
-        };
-        reader.onerror = () => {
-            toast.error("Failed to read file");
-        };
-        reader.readAsText(file);
-    };
 
     return (
         <div
@@ -386,74 +137,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
             </Button>
             <Button
                 className="shadow-md"
-                onClick={async () => {
-                    const hidingZoneString = JSON.stringify($hidingZone);
-                    let compressedData;
-                    try {
-                        compressedData = await compress(hidingZoneString);
-                    } catch (error) {
-                        console.error("Compression failed:", error);
-                        toast.error(`Failed to prepare data for sharing`);
-                        return;
-                    }
-
-                    const baseUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}`;
-                    let shareUrl = `${baseUrl}?${HIDING_ZONE_COMPRESSED_URL_PARAM}=${compressedData}`;
-
-                    if ($alwaysUsePastebin || shareUrl.length > 2000) {
-                        if ($pastebinApiKey) {
-                            try {
-                                toast.info(
-                                    "Data is being shared via Pastebin...",
-                                );
-                                const pastebinUrl = await uploadToPastebin(
-                                    $pastebinApiKey,
-                                    hidingZoneString,
-                                );
-                                const pasteId = pastebinUrl.substring(
-                                    pastebinUrl.lastIndexOf("/") + 1,
-                                );
-                                shareUrl = `${baseUrl}?${PASTEBIN_URL_PARAM}=${pasteId}`;
-                                toast.success(
-                                    "Successfully uploaded to Pastebin! URL is ready to be shared.",
-                                );
-                            } catch (error) {
-                                console.error("Pastebin upload failed:", error);
-                                toast.warning(
-                                    "Pastebin upload failed, falling back to file download.",
-                                );
-                                saveToFile();
-                                return;
-                            }
-                        } else {
-                            toast.info(
-                                "Data is too large for a URL — saving to file instead.",
-                            );
-                            saveToFile();
-                            return;
-                        }
-                    }
-
-                    // Show platform native share sheet if possible
-                    await shareOrFallback(shareUrl).then((result) => {
-                        console.log(`result ${result}`);
-                        if (result === false) {
-                            return toast.error(
-                                `Clipboard not supported. Try manually copying/pasting: ${shareUrl}`,
-                                { className: "p-0 w-[1000px]" },
-                            );
-                        }
-
-                        if (result === "clipboard") {
-                            toast.success(
-                                "Hiding zone URL copied to clipboard",
-                                {
-                                    autoClose: 2000,
-                                },
-                            );
-                        }
-                    });
-                }}
+                onClick={shareHidingZone}
                 data-tutorial-id="share-questions-button"
             >
                 Share

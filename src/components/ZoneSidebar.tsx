@@ -38,7 +38,7 @@ import {
     trainStations,
     useCustomStations as useCustomStationsAtom,
 } from "@/lib/context";
-import { cn } from "@/lib/utils";
+import { cn, MAX_DATA_BYTES, readResponseText } from "@/lib/utils";
 import {
     BLANK_GEOJSON,
     findPlacesInZone,
@@ -154,13 +154,15 @@ export const ZoneSidebar = () => {
                     }),
                 });
 
-                marker.bindPopup(
-                    `<b>${
-                        extractStationName(geoJsonPoint) || "No Name Found"
-                    } (${lngLatToText(
-                        geoJsonPoint.geometry.coordinates as [number, number],
-                    )})</b>`,
-                );
+                // Station names come from OSM, imports and shared links:
+                // set them as text, never as HTML
+                const popup = document.createElement("b");
+                popup.textContent = `${
+                    extractStationName(geoJsonPoint) || "No Name Found"
+                } (${lngLatToText(
+                    geoJsonPoint.geometry.coordinates as [number, number],
+                )})`;
+                marker.bindPopup(popup);
 
                 return marker;
             },
@@ -608,7 +610,9 @@ export const ZoneSidebar = () => {
                                                                     "content-type",
                                                                 ) || undefined;
                                                             const text =
-                                                                await res.text();
+                                                                await readResponseText(
+                                                                    res,
+                                                                );
                                                             const parsed =
                                                                 parseCustomStationsFromText(
                                                                     text,
@@ -660,6 +664,14 @@ export const ZoneSidebar = () => {
                                                             for (const file of Array.from(
                                                                 files,
                                                             )) {
+                                                                if (
+                                                                    file.size >
+                                                                    MAX_DATA_BYTES
+                                                                ) {
+                                                                    throw new Error(
+                                                                        "The game data is too large (over 20 MB).",
+                                                                    );
+                                                                }
                                                                 const text =
                                                                     await file.text();
                                                                 const parsed =
