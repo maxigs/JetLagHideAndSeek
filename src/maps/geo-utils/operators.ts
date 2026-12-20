@@ -1,9 +1,15 @@
-import * as units from "@arcgis/core/core/units.js";
-import * as geodesicBufferOperator from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
-import * as geodeticDistanceOperator from "@arcgis/core/geometry/operators/geodeticDistanceOperator.js";
+import type { LengthUnit } from "@arcgis/core/core/units.js";
+import {
+    geodesicBufferExecuteMany,
+    geodesicBufferLoad,
+} from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
+import {
+    geodeticDistanceExecute,
+    geodeticDistanceLoad,
+} from "@arcgis/core/geometry/operators/geodeticDistanceOperator.js";
 import Point from "@arcgis/core/geometry/Point.js";
 import * as geometryJsonUtils from "@arcgis/core/geometry/support/jsonUtils.js";
-import * as unionTypes from "@arcgis/core/unionTypes.js";
+import type { GeometryUnion } from "@arcgis/core/geometry/types.js";
 import { arcgisToGeoJSON, geojsonToArcGIS } from "@terraformer/arcgis";
 import * as turf from "@turf/turf";
 import type {
@@ -67,46 +73,44 @@ const DEFAULT_DISTANCE_UNIT = "kilometers";
 const toArcGISGeometry = (geometry: Feature | Geometry) =>
     geometryJsonUtils.fromJSON(
         geojsonToArcGIS("geometry" in geometry ? geometry.geometry : geometry),
-    ) as unionTypes.GeometryUnion;
+    ) as GeometryUnion;
 
 /** Units both turf and the ArcGIS geodesic operators understand */
-export type DistanceUnit = units.LengthUnit & turf.Units;
+export type DistanceUnit = LengthUnit & turf.Units;
 
 export const arcDistance = (
     first: Feature | Geometry,
     second: Feature | Geometry,
     unit: DistanceUnit = DEFAULT_DISTANCE_UNIT,
 ) =>
-    geodeticDistanceOperator
-        .load()
-        .then(() =>
-            geodeticDistanceOperator.execute(
-                toArcGISGeometry(first),
-                toArcGISGeometry(second),
-                { unit },
-            ),
-        );
+    geodeticDistanceLoad().then(() =>
+        geodeticDistanceExecute(
+            toArcGISGeometry(first),
+            toArcGISGeometry(second),
+            { unit },
+        ),
+    );
 
 export const arcBuffer = (
     geometry: FeatureCollection,
     distance: number,
-    unit: units.LengthUnit & turf.Units = DEFAULT_BUFFER_UNIT,
+    unit: LengthUnit & turf.Units = DEFAULT_BUFFER_UNIT,
 ) => {
     const arcgisGeometry = geometry.features.map((x) =>
         geometryJsonUtils.fromJSON(geojsonToArcGIS(x.geometry)),
-    ) as unionTypes.GeometryUnion[];
+    ) as GeometryUnion[];
 
     return innateArcBuffer(arcgisGeometry, distance, unit);
 };
 
 const innateArcBuffer = async (
-    arcgisGeometry: unionTypes.GeometryUnion[],
+    arcgisGeometry: GeometryUnion[],
     distance: number,
-    unit: units.LengthUnit & turf.Units = DEFAULT_BUFFER_UNIT,
+    unit: LengthUnit & turf.Units = DEFAULT_BUFFER_UNIT,
 ) => {
-    await geodesicBufferOperator.load();
+    await geodesicBufferLoad();
 
-    const bufferedGeometry = geodesicBufferOperator.executeMany(
+    const bufferedGeometry = geodesicBufferExecuteMany(
         arcgisGeometry,
         Array(arcgisGeometry.length).fill(distance),
         {
@@ -135,12 +139,12 @@ export const arcBufferToPoint = async (
 
     const arcgisGeometry = geometry.features.map((x) =>
         geometryJsonUtils.fromJSON(geojsonToArcGIS(x.geometry)),
-    ) as unionTypes.GeometryUnion[];
+    ) as GeometryUnion[];
 
-    await geodeticDistanceOperator.load();
+    await geodeticDistanceLoad();
 
     const distances = arcgisGeometry.map((x) =>
-        geodeticDistanceOperator.execute(x, point, {
+        geodeticDistanceExecute(x, point, {
             unit: DEFAULT_BUFFER_UNIT,
         }),
     );
