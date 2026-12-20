@@ -728,6 +728,73 @@ const tutorial: Messages["tutorial"] = {
             ),
         },
     },
+    mobileSteps: {
+        welcome: {
+            title: "Willkommen!",
+            content: (
+                <>
+                    Diese Karte zeigt, wo sich die versteckte Person noch
+                    aufhalten kann. Jede Frage schneidet einen Teil der Karte
+                    weg, bis nur noch ein kleines Gebiet übrig ist.
+                    <br />
+                    <br />
+                    Das ist ein kostenloses Fan-Tool für das Jet Lag Hide and
+                    Seek Home Game und nicht mit dessen Machern verbunden. Du
+                    kannst diese Tour jederzeit über das Zahnrad wieder öffnen.
+                </>
+            ),
+        },
+        placePicker: {
+            title: "1. Spielgebiet wählen",
+            content:
+                "Suche hier nach deiner Stadt, Region oder deinem Land. Nur dieses Gebiet bleibt auf der Karte.",
+        },
+        locationManagement: {
+            title: "Gebiete kombinieren",
+            content:
+                "Du kannst mehrere Orte hinzufügen oder wieder entfernen. Für eine genaue Form zeichnest du dein eigenes Gebiet mit dem Zeichenwerkzeug am linken Kartenrand.",
+        },
+        ask: {
+            title: "2. Eine Frage stellen",
+            content:
+                "Tippe auf „Frage stellen“, um das Fragenmenü zu öffnen. Wähle eine Kategorie und eine Kachel: Die Frage startet an deinem Standort. Ist dein Standort nicht verfügbar, startet sie in der Kartenmitte.",
+        },
+        questionsTab: {
+            title: "3. Antwort eintragen",
+            content:
+                "Deine Fragen findest du im Tab „Fragen“. Trage dort die Antwort ein, zum Beispiel ob die Person innerhalb des Radars ist. Hast du von woanders gefragt, ziehe die Nadel auf der Karte. Tippe auf das Schloss, wenn eine Frage fertig ist.",
+        },
+        readMap: {
+            title: "4. Die Karte lesen",
+            content:
+                "Schattierte Flächen sind ausgeschlossen. Die Person ist irgendwo im freien Teil, und der wird mit jeder Antwort kleiner.",
+        },
+        stationsTab: {
+            title: "Versteckzonen",
+            content:
+                "Der Tab „Stationen“ zeigt die Versteckzonen um Stationen und welche davon noch möglich sind. Stationsfragen wie Bahnlinie oder Namenslänge brauchen eingeschaltete Versteckzonen.",
+        },
+        roomTab: {
+            title: "Gemeinsam spielen",
+            content:
+                "Im Tab „Raum“ teilst du das Spiel als Link, damit alle dieselbe Karte und dieselben Fragen sehen. Live-Spielräume kommen als Nächstes.",
+        },
+        hiderMode: {
+            title: "Für die versteckte Person",
+            content:
+                "Im Versteckermodus (in den Optionen) gibt die versteckte Person ihren eigenen Standort ein. Die App beantwortet dann jede Frage automatisch, so könnt ihr eure Antworten prüfen.",
+        },
+        options: {
+            title: "Optionen",
+            content:
+                "Das Zahnrad öffnet die Optionen: Sprache, heller oder dunkler Modus, Einheiten, diese Tour sowie Speichern und Laden einer Spieldatei.",
+        },
+        ready: {
+            title: "Bereit zum Spielen",
+            content:
+                "Wähle das Spielgebiet und stelle die erste Frage. Viel Erfolg bei der Suche!",
+        },
+    },
 };
 
 export default tutorial;

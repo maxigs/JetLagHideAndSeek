@@ -710,6 +710,74 @@ const tutorial = {
             ),
         }),
     },
+    /** Shorter tour shown in the phone layout */
+    mobileSteps: {
+        welcome: step({
+            title: "Welcome!",
+            content: (
+                <>
+                    This map shows where the hider can still be. Every question
+                    you ask cuts away part of the map, until only a small area
+                    is left.
+                    <br />
+                    <br />
+                    This is a free fan-made tool for the Jet Lag Hide and Seek
+                    home game. It is not affiliated with its creators. You can
+                    open this tour again from the gear icon.
+                </>
+            ),
+        }),
+        placePicker: step({
+            title: "1. Choose the play area",
+            content:
+                "Search for your city, region or country here. Only that area stays on the map.",
+        }),
+        locationManagement: step({
+            title: "Combine areas",
+            content:
+                "You can add several places or remove them again. For an exact shape, draw your own area with the draw tool on the left edge of the map.",
+        }),
+        ask: step({
+            title: "2. Ask a question",
+            content:
+                "Tap Ask to open the question menu. Pick a category and a tile: the question starts at your location. If your location isn't available, it starts at the map centre.",
+        }),
+        questionsTab: step({
+            title: "3. Enter the answer",
+            content:
+                "Your questions are in the Questions tab. Enter the hider's answer there, for example whether they are within the Radar. If you asked from somewhere else, drag the pin on the map. Tap the lock when a question is done.",
+        }),
+        readMap: step({
+            title: "4. Read the map",
+            content:
+                "Shaded areas are ruled out. The hider is somewhere in the clear part, and it gets smaller with every answer.",
+        }),
+        stationsTab: step({
+            title: "Hiding zones",
+            content:
+                "The Stations tab shows the hiding zones around stations and which of them are still possible. Station questions, like train line or name length, need hiding zones turned on.",
+        }),
+        roomTab: step({
+            title: "Play together",
+            content:
+                "In the Room tab you share the game as a link, so everyone sees the same map and questions. Live game rooms are coming next.",
+        }),
+        hiderMode: step({
+            title: "For the hider",
+            content:
+                "In hider mode (in the options), the hider enters their own location. The app then answers every question automatically, so you can check your answers.",
+        }),
+        options: step({
+            title: "Options",
+            content:
+                "The gear opens the options: language, bright or dark mode, units, this tour, and saving or loading a game file.",
+        }),
+        ready: step({
+            title: "Ready to play",
+            content:
+                "Choose the play area and ask the first question. Good luck finding the hider!",
+        }),
+    },
 };
 
 export default tutorial;

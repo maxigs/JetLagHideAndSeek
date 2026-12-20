@@ -5,10 +5,10 @@ import { atom } from "nanostores";
 import * as React from "react";
 import { LiaThumbtackSolid } from "react-icons/lia";
 
+import { MobileSheet } from "@/components/MobileSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
     Tooltip,
@@ -18,12 +18,12 @@ import {
 } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useT } from "@/i18n";
+import { mobileTab } from "@/lib/mobile";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 export const MENU_ITEM_CLASSNAME =
@@ -183,8 +183,8 @@ const Sidebar = React.forwardRef<
         },
         ref,
     ) => {
-        const { isMobile, state, openMobile, setOpenMobile } =
-            useStore(SidebarContext);
+        const { isMobile, state } = useStore(SidebarContext);
+        const $mobileTab = useStore(mobileTab);
 
         if (collapsible === "none") {
             return (
@@ -202,28 +202,20 @@ const Sidebar = React.forwardRef<
         }
 
         if (isMobile) {
+            // Phone layout: the sidebar is a bottom sheet driven by the tab bar.
             return (
-                <Sheet
-                    open={openMobile}
-                    onOpenChange={setOpenMobile}
-                    {...props}
+                <MobileSheet
+                    open={$mobileTab === "stations"}
+                    onClose={() => mobileTab.set("map")}
                 >
-                    <SheetContent
+                    <div
                         data-sidebar="sidebar"
                         data-mobile="true"
-                        className="w-full bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden z-[1035]"
-                        style={
-                            {
-                                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-                            } as React.CSSProperties
-                        }
-                        side={side}
+                        className="flex w-full flex-col"
                     >
-                        <div className="flex h-full w-full flex-col">
-                            {children}
-                        </div>
-                    </SheetContent>
-                </Sheet>
+                        {children}
+                    </div>
+                </MobileSheet>
             );
         }
 

@@ -1,6 +1,7 @@
 import api from "./api";
 import common from "./common";
 import map from "./map";
+import mobile from "./mobile";
 import options from "./options";
 import questions from "./questions";
 import schema from "./schema";
@@ -20,6 +21,7 @@ export const en = {
     questions,
     map,
     api,
+    mobile,
 };
 
 export type Messages = typeof en;

@@ -1,6 +1,7 @@
 /**
  * Loading, saving and sharing the whole game state (play area, questions,
- * stations, presets). Used by the options drawer.
+ * stations, presets). Used by the options drawer, the phone Room tab and,
+ * later, game rooms.
  */
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import { toast } from "react-toastify";

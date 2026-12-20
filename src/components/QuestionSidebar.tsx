@@ -1,16 +1,15 @@
 import { useStore } from "@nanostores/react";
-import { SidebarCloseIcon } from "lucide-react";
 
 import {
     Sidebar,
     SidebarContent,
-    SidebarContext,
     SidebarGroup,
     SidebarGroupContent,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar-l";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useT } from "@/i18n";
 import {
     autoSave,
@@ -19,6 +18,7 @@ import {
     save,
     triggerLocalRefresh,
 } from "@/lib/context";
+import { questionMenuOpen } from "@/lib/mobile";
 
 import { AddQuestionDialog } from "./AddQuestionDialog";
 import {
@@ -35,6 +35,7 @@ export const QuestionSidebar = () => {
     const $autoSave = useStore(autoSave);
     const $isLoading = useStore(isLoading);
     const t = useT();
+    const isMobile = useIsMobile();
 
     return (
         <Sidebar>
@@ -42,12 +43,6 @@ export const QuestionSidebar = () => {
                 <h2 className="mx-2 mt-2 rounded-md bg-primary px-3 py-2 font-display text-2xl font-black uppercase tracking-tight text-primary-foreground">
                     {t.questions.sidebar.title}
                 </h2>
-                <SidebarCloseIcon
-                    className="mr-2 visible md:hidden"
-                    onClick={() => {
-                        SidebarContext.get().setOpenMobile(false);
-                    }}
-                />
             </div>
             <SidebarContent>
                 {$questions.map((question) => {
@@ -101,11 +96,22 @@ export const QuestionSidebar = () => {
                 <SidebarGroupContent>
                     <SidebarMenu data-tutorial-id="add-questions-buttons">
                         <SidebarMenuItem>
-                            <AddQuestionDialog>
-                                <SidebarMenuButton disabled={$isLoading}>
+                            {isMobile ? (
+                                // Phones use the full-screen question menu
+                                <SidebarMenuButton
+                                    disabled={$isLoading}
+                                    onClick={() => questionMenuOpen.set(true)}
+                                    className="bg-primary text-primary-foreground font-display font-bold uppercase"
+                                >
                                     {t.questions.sidebar.addQuestion}
                                 </SidebarMenuButton>
-                            </AddQuestionDialog>
+                            ) : (
+                                <AddQuestionDialog>
+                                    <SidebarMenuButton disabled={$isLoading}>
+                                        {t.questions.sidebar.addQuestion}
+                                    </SidebarMenuButton>
+                                </AddQuestionDialog>
+                            )}
                         </SidebarMenuItem>
                         <SidebarMenuItem>
                             <a

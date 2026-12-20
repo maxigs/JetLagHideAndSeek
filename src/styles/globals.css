@@ -89,6 +89,23 @@ body {
     height: 100svh;
 }
 
+/* Phones: the bottom tab bar (4rem) sits below the map */
+@media (max-width: 767px) {
+    main:not(.fullscreen) .leaflet-container {
+        height: calc(100svh - 4rem);
+    }
+
+    /* Keep the scale and draw tools clear of the (wrapping) attribution */
+    div.leaflet-control-attribution.leaflet-control {
+        font-size: 10px;
+        line-height: 1.3;
+    }
+
+    .leaflet-bottom.leaflet-left {
+        bottom: 1.75rem;
+    }
+}
+
 .leaflet-bottom.leaflet-right {
     /* Hypothetically this could cause an issue with other bottom right elements */
     z-index: 752;
@@ -241,17 +258,17 @@ main:not(.fullscreen)
     .leaflet-control-container
     .leaflet-top.leaflet-left
     .leaflet-control {
-    @apply mt-[104px]! md:mt-[40px]!;
+    @apply mt-[72px]! md:mt-[40px]!;
 }
 
 main:not(.fullscreen)
     .leaflet-top
     .leaflet-control:not(.leaflet-control-easyPrint) {
-    @apply mt-[104px]! md:mt-[40px]!;
+    @apply mt-[72px]! md:mt-[40px]!;
 }
 
 div.leaflet-top div.leaflet-control-easyPrint {
-    @apply mt-[140px]! md:mt-[74px]!;
+    @apply mt-[108px]! md:mt-[74px]!;
 }
 
 main.fullscreen div.leaflet-control-easyPrint {

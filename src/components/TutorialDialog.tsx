@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { SidebarGroup, SidebarMenu } from "@/components/ui/sidebar-l";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { tutorialStepId } from "@/hooks/use-tutorial-step";
 import { type Messages, useT } from "@/i18n";
 import { showTutorial, tutorialStep } from "@/lib/context";
 import { cn } from "@/lib/utils";
@@ -31,6 +33,8 @@ import {
 } from "./QuestionCards";
 
 interface TutorialStep {
+    /** Stable name; components react to it via useTutorialStep */
+    id: string;
     title: string;
     content: ReactNode;
     targetSelector?: string; // CSS selector for the element to highlight
@@ -42,51 +46,60 @@ const buildTutorialSteps = ({
     tutorial: { steps },
 }: Messages): TutorialStep[] => [
     {
+        id: "welcome",
         title: steps.welcome.title,
         content: steps.welcome.content,
         position: "center",
     },
     {
+        id: "overview",
         title: steps.overview.title,
         content: steps.overview.content,
         position: "center",
     },
     {
+        id: "placePicker",
         title: steps.placePicker.title,
         content: steps.placePicker.content,
         targetSelector: '[data-tutorial-id="place-picker"]',
         position: "bottom",
     },
     {
+        id: "locationManagement",
         title: steps.locationManagement.title,
         content: steps.locationManagement.content,
         targetSelector: '[data-tutorial-id="place-picker-content"]',
         position: "bottom",
     },
     {
+        id: "polygonDrawing",
         title: steps.polygonDrawing.title,
         content: steps.polygonDrawing.content,
         targetSelector: ".leaflet-draw-draw-polygon",
         position: "top",
     },
     {
+        id: "openSidebar",
         title: steps.openSidebar.title,
         content: steps.openSidebar.content,
         targetSelector: '[data-tutorial-id="left-sidebar-trigger"]',
         position: "bottom",
     },
     {
+        id: "questionInterface1",
         title: steps.questionInterface1.title,
         content: steps.questionInterface1.content,
         targetSelector: '[data-tutorial-id="add-questions-buttons"]',
         position: "top",
     },
     {
+        id: "questionInterface2",
         title: steps.questionInterface2.title,
         content: steps.questionInterface2.content,
         position: "center",
     },
     {
+        id: "radius",
         title: steps.radius.title,
         content: (
             <>
@@ -119,6 +132,7 @@ const buildTutorialSteps = ({
         position: "center",
     },
     {
+        id: "thermometer",
         title: steps.thermometer.title,
         content: (
             <>
@@ -151,6 +165,7 @@ const buildTutorialSteps = ({
         position: "center",
     },
     {
+        id: "tentacles",
         title: steps.tentacles.title,
         content: (
             <>
@@ -183,6 +198,7 @@ const buildTutorialSteps = ({
         position: "center",
     },
     {
+        id: "matching1",
         title: steps.matching1.title,
         content: (
             <>
@@ -213,11 +229,13 @@ const buildTutorialSteps = ({
         position: "center",
     },
     {
+        id: "matching2",
         title: steps.matching2.title,
         content: steps.matching2.content,
         position: "center",
     },
     {
+        id: "measuring1",
         title: steps.measuring1.title,
         content: (
             <>
@@ -248,37 +266,96 @@ const buildTutorialSteps = ({
         position: "center",
     },
     {
+        id: "measuring2",
         title: steps.measuring2.title,
         content: steps.measuring2.content,
         position: "center",
     },
     {
+        id: "sharing",
         title: steps.sharing.title,
         content: steps.sharing.content,
         targetSelector: '[data-tutorial-id="share-questions-button"]',
         position: "top",
     },
     {
+        id: "hiderMode",
         title: steps.hiderMode.title,
         content: steps.hiderMode.content,
         position: "center",
     },
     {
+        id: "options",
         title: steps.options.title,
         content: steps.options.content,
         targetSelector: '[data-tutorial-id="option-questions-button"]',
         position: "top",
     },
     {
+        id: "dataSources",
         title: steps.dataSources.title,
         content: steps.dataSources.content,
         position: "center",
     },
     {
+        id: "ready",
         title: steps.ready.title,
         content: steps.ready.content,
         position: "center",
     },
+];
+
+/** Shorter tour for the phone layout (below md). */
+const buildMobileTutorialSteps = ({
+    tutorial: { mobileSteps: steps },
+}: Messages): TutorialStep[] => [
+    { id: "welcome", ...steps.welcome, position: "center" },
+    {
+        id: "placePicker",
+        ...steps.placePicker,
+        targetSelector: '[data-tutorial-id="place-picker"]',
+        position: "bottom",
+    },
+    {
+        // Same id as on desktop: opens the place picker
+        id: "locationManagement",
+        ...steps.locationManagement,
+        targetSelector: '[data-tutorial-id="place-picker-content"]',
+        position: "bottom",
+    },
+    {
+        id: "ask",
+        ...steps.ask,
+        targetSelector: '[data-tutorial-id="mobile-ask"]',
+        position: "top",
+    },
+    {
+        id: "questionsTab",
+        ...steps.questionsTab,
+        targetSelector: '[data-tutorial-id="mobile-tab-questions"]',
+        position: "top",
+    },
+    { id: "readMap", ...steps.readMap, position: "center" },
+    {
+        id: "stationsTab",
+        ...steps.stationsTab,
+        targetSelector: '[data-tutorial-id="mobile-tab-stations"]',
+        position: "top",
+    },
+    {
+        id: "roomTab",
+        ...steps.roomTab,
+        targetSelector: '[data-tutorial-id="mobile-tab-room"]',
+        position: "top",
+    },
+    { id: "hiderMode", ...steps.hiderMode, position: "center" },
+    {
+        id: "options",
+        ...steps.options,
+        targetSelector: '[data-tutorial-id="mobile-options"]',
+        position: "bottom",
+    },
+    { id: "ready", ...steps.ready, position: "center" },
 ];
 
 const TutorialOverlay = ({
@@ -355,7 +432,11 @@ export const TutorialDialog = () => {
     const dialogRef = useRef<HTMLDivElement>(null);
     const $tutorialStep = useStore(tutorialStep);
     const t = useT();
-    const tutorialSteps = useMemo(() => buildTutorialSteps(t), [t]);
+    const isMobile = useIsMobile();
+    const tutorialSteps = useMemo(
+        () => (isMobile ? buildMobileTutorialSteps(t) : buildTutorialSteps(t)),
+        [t, isMobile],
+    );
 
     const handleNext = () => {
         if ($tutorialStep < tutorialSteps.length - 1) {
@@ -372,7 +453,20 @@ export const TutorialDialog = () => {
         showTutorial.set(false);
     };
 
-    const currentTutorialStep = tutorialSteps[$tutorialStep];
+    const currentTutorialStep =
+        tutorialSteps[Math.min($tutorialStep, tutorialSteps.length - 1)];
+
+    // Tell components which step is on screen (see useTutorialStep)
+    useEffect(() => {
+        tutorialStepId.set($showTutorial ? currentTutorialStep.id : null);
+    }, [$showTutorial, currentTutorialStep.id]);
+
+    // The phone tour is shorter: don't leave the step past its end
+    useEffect(() => {
+        if ($tutorialStep > tutorialSteps.length - 1) {
+            tutorialStep.set(tutorialSteps.length - 1);
+        }
+    }, [$tutorialStep, tutorialSteps.length]);
 
     useEffect(() => {
         const timeoutId = setTimeout(() => {
@@ -621,7 +715,7 @@ export const TutorialDialog = () => {
                         <div className="flex space-x-2">
                             {tutorialSteps.map((step, index) => (
                                 <div
-                                    key={step.title}
+                                    key={step.id}
                                     className={`h-2 rounded-full flex-1 ${
                                         index <= $tutorialStep
                                             ? "bg-primary"
