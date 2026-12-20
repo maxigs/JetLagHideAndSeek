@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/react";
-import { EyeIcon, EyeOffIcon, LockIcon, UnlockIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, LockIcon, LockOpenIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { VscChevronDown, VscShare, VscTrash } from "react-icons/vsc";
 
@@ -248,7 +248,7 @@ export const QuestionCard = ({
                                     onClick={() => setLocked!(!locked)}
                                     disabled={$isLoading}
                                 >
-                                    {locked ? <LockIcon /> : <UnlockIcon />}
+                                    {locked ? <LockIcon /> : <LockOpenIcon />}
                                 </Button>
                             )}
                             <Button

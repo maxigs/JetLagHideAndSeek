@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { CheckIcon, ChevronDown, XCircle, XIcon } from "lucide-react";
+import { CheckIcon, ChevronDown, CircleX, XIcon } from "lucide-react";
 import * as React from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -254,7 +254,7 @@ export const MultiSelect = React.forwardRef<
                                                     <span className="max-w-[150px] text-ellipsis overflow-hidden">
                                                         {option?.label}
                                                     </span>
-                                                    <XCircle
+                                                    <CircleX
                                                         className="ml-2 h-4 w-4 cursor-pointer"
                                                         onClick={(event) => {
                                                             event.stopPropagation();
@@ -280,7 +280,7 @@ export const MultiSelect = React.forwardRef<
                                             }}
                                         >
                                             {`+ ${selectedValues.length - maxCount} more`}
-                                            <XCircle
+                                            <CircleX
                                                 className="ml-2 h-4 w-4 cursor-pointer"
                                                 onClick={(event) => {
                                                     event.stopPropagation();
