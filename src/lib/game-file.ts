@@ -8,7 +8,6 @@ import { type z, ZodError } from "zod";
 
 import {
     additionalMapGeoLocations,
-    alwaysUsePastebin,
     customPresets,
     customStations,
     disabledStations,
@@ -19,7 +18,6 @@ import {
     includeDefaultStations,
     mapGeoJSON,
     mapGeoLocation,
-    pastebinApiKey,
     permanentOverlay,
     polyGeoJSON,
     questions,
@@ -34,10 +32,8 @@ import {
 import {
     compress,
     decompress,
-    fetchFromPastebin,
     readResponseText,
     shareOrFallback,
-    uploadToPastebin,
 } from "@/lib/utils";
 import type {
     AdditionalMapGeoLocations,
@@ -184,7 +180,8 @@ const clearUrlParams = () =>
 
 /**
  * Load a game shared by link: legacy base64 (?hz=), compressed (?hzc=),
- * Pastebin (?pb=) or any URL with game JSON (?url=). The parameter is only
+ * old Pastebin links (?pb=, no longer supported) or any URL with game JSON
+ * (?url=). The parameter is only
  * removed when the game loaded, so a failed link can be retried.
  */
 export const loadGameFromUrlParams = async () => {
@@ -200,13 +197,11 @@ export const loadGameFromUrlParams = async () => {
         } else if (compressed !== null) {
             if (loadHidingZone(await decompress(compressed))) clearUrlParams();
         } else if (pastebinId !== null) {
-            if (!/^[A-Za-z0-9]{1,16}$/.test(pastebinId)) {
-                throw new Error(`Invalid data from Pastebin: ${pastebinId}`);
-            }
-            if (loadHidingZone(await fetchFromPastebin(pastebinId))) {
-                clearUrlParams();
-                toast.success("Successfully loaded data from Pastebin link!");
-            }
+            // Old links from the removed Pastebin sharing
+            toast.error(
+                "Pastebin links are no longer supported. Ask for a new link or the game file.",
+            );
+            clearUrlParams();
         } else if (fetchUrl !== null) {
             let data: string;
             try {
@@ -265,36 +260,13 @@ export const shareHidingZone = async () => {
     }
 
     const baseUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}`;
-    let shareUrl = `${baseUrl}?${HIDING_ZONE_COMPRESSED_URL_PARAM}=${compressedData}`;
+    const shareUrl = `${baseUrl}?${HIDING_ZONE_COMPRESSED_URL_PARAM}=${compressedData}`;
 
-    if (alwaysUsePastebin.get() || shareUrl.length > 2000) {
-        if (pastebinApiKey.get()) {
-            try {
-                toast.info("Data is being shared via Pastebin...");
-                const pastebinUrl = await uploadToPastebin(
-                    pastebinApiKey.get(),
-                    hidingZoneString,
-                );
-                const pasteId = pastebinUrl.substring(
-                    pastebinUrl.lastIndexOf("/") + 1,
-                );
-                shareUrl = `${baseUrl}?${PASTEBIN_URL_PARAM}=${pasteId}`;
-                toast.success(
-                    "Successfully uploaded to Pastebin! URL is ready to be shared.",
-                );
-            } catch (error) {
-                console.error("Pastebin upload failed:", error);
-                toast.warning(
-                    "Pastebin upload failed, falling back to file download.",
-                );
-                saveToFile();
-                return;
-            }
-        } else {
-            toast.info("Data is too large for a URL — saving to file instead.");
-            saveToFile();
-            return;
-        }
+    // Too long for a link: share the game as a file instead
+    if (shareUrl.length > 2000) {
+        toast.info("Data is too large for a URL — saving to file instead.");
+        saveToFile();
+        return;
     }
 
     // Show platform native share sheet if possible

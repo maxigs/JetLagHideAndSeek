@@ -362,15 +362,11 @@ export const defaultCustomQuestions = persistentAtom<boolean>(
     },
 );
 
-export const pastebinApiKey = persistentAtom<string>("pastebinApiKey", "");
-export const alwaysUsePastebin = persistentAtom<boolean>(
-    "alwaysUsePastebin",
-    false,
-    {
-        encode: JSON.stringify,
-        decode: JSON.parse,
-    },
-);
+// Pastebin sharing was removed; drop its stored API key and setting
+if (typeof localStorage !== "undefined") {
+    localStorage.removeItem("pastebinApiKey");
+    localStorage.removeItem("alwaysUsePastebin");
+}
 
 export const showTutorial = persistentAtom<boolean>("showTutorials", true, {
     encode: JSON.stringify,

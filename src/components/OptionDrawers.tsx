@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/drawer";
 import {
     allowGooglePlusCodes,
-    alwaysUsePastebin,
     animateMapMovements,
     autoSave,
     autoZoom,
@@ -26,7 +25,6 @@ import {
     leafletMapContext,
     overpassCustomHost,
     overpassHost,
-    pastebinApiKey,
     permanentOverlay,
     planningModeEnabled,
     questions,
@@ -72,8 +70,6 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
     const $planningMode = useStore(planningModeEnabled);
     const $baseTileLayer = useStore(baseTileLayer);
     const $thunderforestApiKey = useStore(thunderforestApiKey);
-    const $pastebinApiKey = useStore(pastebinApiKey);
-    const $alwaysUsePastebin = useStore(alwaysUsePastebin);
     const $followMe = useStore(followMe);
     const $customInitPref = useStore(customInitPreference);
     const $overpassHost = useStore(overpassHost);
@@ -265,33 +261,6 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 </p>
                             </div>
                             <Separator className="bg-slate-300 w-[280px]" />
-                            <div className="flex flex-col items-center gap-2">
-                                <Label>Pastebin API Key</Label>
-                                <Input
-                                    type="text"
-                                    value={$pastebinApiKey}
-                                    id="pastebinApiKey"
-                                    onChange={(e) =>
-                                        pastebinApiKey.set(e.target.value)
-                                    }
-                                    placeholder="Enter your Pastebin API key"
-                                />
-                                <p className="text-xs text-gray-500">
-                                    Optional. If set, large game data will be
-                                    shared via Pastebin URL; otherwise it falls
-                                    back to a JSON file download. Create a key{" "}
-                                    <a
-                                        href="https://pastebin.com/doc_api"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-blue-500 cursor-pointer"
-                                    >
-                                        here
-                                    </a>
-                                    .
-                                </p>
-                            </div>
-                            <Separator className="bg-slate-300 w-[280px]" />
                             <Label>Overpass API Host</Label>
                             <Select
                                 trigger="Overpass API host"
@@ -370,19 +339,6 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                             !$animateMapMovements,
                                         );
                                     }}
-                                />
-                            </div>
-                            <div className="flex flex-row items-center gap-2">
-                                <label className="text-2xl font-semibold font-poppins">
-                                    Force Pastebin for sharing?
-                                </label>
-                                <Checkbox
-                                    checked={$alwaysUsePastebin}
-                                    onCheckedChange={() =>
-                                        alwaysUsePastebin.set(
-                                            !$alwaysUsePastebin,
-                                        )
-                                    }
                                 />
                             </div>
                             <div className="flex flex-row items-center gap-2">
