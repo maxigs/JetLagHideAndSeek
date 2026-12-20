@@ -6,6 +6,10 @@ allowBuilds:
 overrides:
     # osmtogeojson pins an old xmldom with known advisories; 0.8.x is compatible
     "@xmldom/xmldom": "^0.8.15"
+    # svgo (used by Astro) still allows css-what 7 (GHSA-2xp8-p559-r942,
+    # GHSA-9j36-46c5-8qff); svgo and css-select import it as ESM, the API
+    # they use is unchanged in 8
+    css-what: "^8.1.0"
 
 patchedDependencies:
     # Imports a default export leaflet-draw does not have; Vite 8 (Rolldown)
