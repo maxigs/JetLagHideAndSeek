@@ -8,7 +8,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useT } from "@/i18n";
 import { defaultUnit } from "@/lib/context";
 import {
-    hiderMode,
     isLoading,
     questionModified,
     questions,
@@ -19,6 +18,7 @@ import { arcDistance } from "@/maps/geo-utils";
 import type { ThermometerQuestion } from "@/maps/schema";
 
 import { QuestionCard } from "./base";
+import { useAnswerLocked } from "./room";
 
 export const ThermometerQuestionComponent = ({
     data,
@@ -32,9 +32,9 @@ export const ThermometerQuestionComponent = ({
     className?: string;
 }) => {
     useStore(triggerLocalRefresh);
-    const $hiderMode = useStore(hiderMode);
     const $questions = useStore(questions);
     const $isLoading = useStore(isLoading);
+    const answerLocked = useAnswerLocked(questionKey, data.drag);
     const t = useT();
 
     const $defaultUnit = useStore(defaultUnit);
@@ -147,7 +147,7 @@ export const ThermometerQuestionComponent = ({
                     onValueChange={(value: "warmer" | "colder") =>
                         questionModified((data.warmer = value === "warmer"))
                     }
-                    disabled={!!$hiderMode || !data.drag || $isLoading}
+                    disabled={answerLocked}
                 >
                     <ToggleGroupItem color="red" value="colder">
                         {t.questions.thermometer.colder}

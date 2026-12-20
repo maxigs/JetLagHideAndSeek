@@ -31,10 +31,10 @@ GitLab Pages, for free, for a small group of players.
 
 **In progress**
 
-- Game rooms: creating a room, invite link / QR code and the lobby (players,
-  teams) work with the Firebase project from step 4. Live questions, timers and
-  locations come next. Without Firebase the Room tab offers sharing the game as
-  a link.
+- Game rooms: creating a room, invite link / QR code, the lobby (players,
+  teams, play area) and live questions and answers work with the Firebase
+  project from step 4. Timers, seeker locations and the end-of-game check come
+  next. Without Firebase the Room tab offers sharing the game as a link.
 
 ## What you don't need
 

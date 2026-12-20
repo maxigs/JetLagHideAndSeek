@@ -100,7 +100,7 @@ To host your own copy on GitLab Pages, see [DEPLOY.md](DEPLOY.md).
 
 ### Game rooms (optional)
 
-Game rooms let everyone play the same game live on their phones: one player creates a room and the others join with an invite link or QR code. Rooms need a free [Firebase](https://firebase.google.com) project of your own. Without one the app works as before, and the Room tab only offers sharing the game as a link or file.
+Game rooms let everyone play the same game live on their phones: one player creates a room and the others join with an invite link or QR code. The host sets the teams, the play area and the settings, then starts the game; seekers send questions and the hiders' phones answer them. Rooms need a free [Firebase](https://firebase.google.com) project of your own. Without one the app works as before, and the Room tab only offers sharing the game as a link or file.
 
 1. Sign in at <https://console.firebase.google.com> and **create a project**. Google Analytics can be turned off. The free **Spark** plan is enough and needs no card.
 2. **Add a web app** (the `</>` icon on the project overview), without Firebase Hosting.
@@ -121,7 +121,7 @@ Game rooms let everyone play the same game live on their phones: one player crea
     - GitHub Pages: **Settings → Secrets and variables → Actions → Variables → New repository variable** for each one. The deploy workflow passes them to the build.
     - GitLab Pages: see [DEPLOY.md](DEPLOY.md).
 
-The config values are not secret: they end up in the built website anyway. The security rules protect the data: only players in a room can read it, players can only change their own entry, and only the host can set teams or delete the room. Rooms are phones only (the phone layout); `pnpm dev --host` lets phones on your Wi-Fi open the dev server.
+The config values are not secret: they end up in the built website anyway. The security rules protect the data: only players in a room can read it, players can only change their own entry, only the host can set teams, start or end a game and delete the room, only seekers ask (one question at a time) and only hiders answer. The hiders' position never leaves their phone: their phone works out the answer and only the answer is sent. Rooms are phones only (the phone layout); `pnpm dev --host` lets phones on your Wi-Fi open the dev server.
 
 #### Sharing one Firebase project (optional)
 

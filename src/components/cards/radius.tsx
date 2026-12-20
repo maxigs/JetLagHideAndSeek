@@ -11,7 +11,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { UnitSelect } from "@/components/UnitSelect";
 import { useT } from "@/i18n";
 import {
-    hiderMode,
     isLoading,
     questionModified,
     questions,
@@ -21,6 +20,7 @@ import { cn } from "@/lib/utils";
 import type { RadiusQuestion } from "@/maps/schema";
 
 import { QuestionCard } from "./base";
+import { useAnswerLocked } from "./room";
 
 export const RadiusQuestionComponent = ({
     data,
@@ -34,9 +34,9 @@ export const RadiusQuestionComponent = ({
     className?: string;
 }) => {
     useStore(triggerLocalRefresh);
-    const $hiderMode = useStore(hiderMode);
     const $questions = useStore(questions);
     const $isLoading = useStore(isLoading);
+    const answerLocked = useAnswerLocked(questionKey, data.drag);
     const t = useT();
     const label = `${t.questions.titles.radius}
     ${
@@ -111,7 +111,7 @@ export const RadiusQuestionComponent = ({
                     onValueChange={(value: "inside" | "outside") =>
                         questionModified((data.within = value === "inside"))
                     }
-                    disabled={!!$hiderMode || !data.drag || $isLoading}
+                    disabled={answerLocked}
                 >
                     <ToggleGroupItem value="outside">
                         {t.questions.radius.outside}

@@ -34,6 +34,7 @@ import {
     polyGeoJSON,
     questions,
 } from "@/lib/context";
+import { roomGame } from "@/lib/room-game";
 import { cn } from "@/lib/utils";
 import {
     CacheType,
@@ -65,6 +66,9 @@ export const PlacePicker = ({
     const $additionalMapGeoLocations = useStore(additionalMapGeoLocations);
     const $polyGeoJSON = useStore(polyGeoJSON);
     const $isLoading = useStore(isLoading);
+    // Game rooms: the host sets the play area in the lobby, fixed in a game
+    const $roomGame = useStore(roomGame);
+    const roomLocked = !!$roomGame && (!$roomGame.isHost || $roomGame.playing);
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState("");
     const debouncedValue = useDebounce<string>(inputValue);
@@ -131,6 +135,14 @@ export const PlacePicker = ({
                     aria-expanded={open}
                     className={cn("w-[300px] justify-between", className)}
                     data-tutorial-id="place-picker"
+                    disabled={roomLocked}
+                    title={
+                        roomLocked
+                            ? $roomGame?.playing
+                                ? t.mobile.room.game.locked
+                                : t.mobile.room.game.lobbyGuest
+                            : undefined
+                    }
                 >
                     {$polyGeoJSON
                         ? t.map.placePicker.polygonSelected

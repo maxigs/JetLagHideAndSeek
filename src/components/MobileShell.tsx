@@ -24,6 +24,7 @@ import {
     questionMenuOpen,
 } from "@/lib/mobile";
 import { startRooms } from "@/lib/room";
+import { roomGame, startRoomGame } from "@/lib/room-game";
 import { cn } from "@/lib/utils";
 
 const TABS: { id: MobileTab; icon: typeof MapIcon }[] = [
@@ -42,9 +43,15 @@ export const MobileShell = () => {
     const t = useT();
     const $tab = useStore(mobileTab);
     const $isLoading = useStore(isLoading);
+    // Hiders in a game room answer questions, they don't ask them
+    const isHider = useStore(roomGame)?.team === "hiders";
 
-    // Invite links (?room=…) and rejoining the room after a reload
-    useEffect(() => startRooms(), []);
+    // Invite links (?room=…) and rejoining the room after a reload; the game
+    // logic listens first, so it sees the room from the start
+    useEffect(() => {
+        startRoomGame();
+        startRooms();
+    }, []);
 
     return (
         <div className="md:hidden group-[.fullscreen]:hidden">
@@ -58,7 +65,7 @@ export const MobileShell = () => {
                 <Settings className="size-5" />
             </button>
 
-            {$tab === "map" && (
+            {$tab === "map" && !isHider && (
                 <button
                     type="button"
                     onClick={() => questionMenuOpen.set(true)}
