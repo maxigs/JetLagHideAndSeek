@@ -1,6 +1,6 @@
 import { useStore } from "@nanostores/react";
 import { MoonIcon, SunIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "react-toastify";
 
 import {
@@ -42,6 +42,7 @@ import {
     saveToFile,
     shareHidingZone,
 } from "@/lib/game-file";
+import { optionsOpen } from "@/lib/mobile";
 import { setTheme, theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { OVERPASS_HOSTS } from "@/maps/api/constants";
@@ -83,7 +84,7 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
     const $overpassCustomHost = useStore(overpassCustomHost);
     const lastDefaultUnitRef = useRef($defaultUnit);
     const hasSyncedInitialUnitRef = useRef(false);
-    const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+    const isOptionsOpen = useStore(optionsOpen);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -153,7 +154,10 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
             >
                 {t.options.optionDrawers.tutorial}
             </Button>
-            <Drawer open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
+            <Drawer
+                open={isOptionsOpen}
+                onOpenChange={(open) => optionsOpen.set(open)}
+            >
                 <DrawerTrigger className="w-24" asChild>
                     <Button
                         className="w-24 shadow-md"
@@ -169,7 +173,36 @@ export const OptionDrawers = ({ className }: { className?: string }) => {
                                 {t.options.optionDrawers.options}
                             </DrawerTitle>
                         </DrawerHeader>
-                        <div className="overflow-y-scroll max-h-[40vh] flex flex-col items-center gap-4 max-w-[1000px] px-12">
+                        {/* Phones: these buttons sit on the map on desktop */}
+                        <div className="grid w-full grid-cols-3 gap-2 px-4 md:hidden">
+                            <Button
+                                variant="outline"
+                                className="h-12"
+                                onClick={() => {
+                                    optionsOpen.set(false);
+                                    showTutorial.set(true);
+                                }}
+                            >
+                                {t.options.optionDrawers.tutorial}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                className="h-12"
+                                onClick={saveToFile}
+                                title={t.options.optionDrawers.saveFileTitle}
+                            >
+                                {t.options.optionDrawers.saveFile}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                className="h-12"
+                                onClick={() => fileInputRef.current?.click()}
+                                title={t.options.optionDrawers.loadFileTitle}
+                            >
+                                {t.options.optionDrawers.loadFile}
+                            </Button>
+                        </div>
+                        <div className="overflow-y-scroll max-h-[40vh] max-md:max-h-[55svh] flex flex-col items-center gap-4 max-w-[1000px] px-12 max-md:px-4">
                             <Label>{t.common.language}</Label>
                             <Select
                                 trigger={t.common.language}

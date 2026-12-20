@@ -3,6 +3,7 @@ import type { Messages } from "@/i18n/en";
 import api from "./api";
 import common from "./common";
 import map from "./map";
+import mobile from "./mobile";
 import options from "./options";
 import questions from "./questions";
 import schema from "./schema";
@@ -18,4 +19,5 @@ export const de: Messages = {
     questions,
     map,
     api,
+    mobile,
 };

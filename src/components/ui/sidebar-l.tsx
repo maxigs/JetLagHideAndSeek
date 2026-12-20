@@ -5,10 +5,10 @@ import { atom } from "nanostores";
 import * as React from "react";
 import { TbMessage2Question } from "react-icons/tb";
 
+import { MobileSheet } from "@/components/MobileSheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
     Tooltip,
@@ -19,15 +19,15 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useTutorialStep } from "@/hooks/use-tutorial-step";
 import { useT } from "@/i18n";
+import { mobileTab } from "@/lib/mobile";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_COOKIE_NAME = "sidebar:state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
-const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
-const SIDEBAR_TUTORIAL_STEPS = [6];
+const SIDEBAR_TUTORIAL_STEPS = ["questionInterface1"];
 export const MENU_ITEM_CLASSNAME =
     "flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-hidden ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-8 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0";
 
@@ -186,8 +186,8 @@ const Sidebar = React.forwardRef<
         ref,
     ) => {
         // eslint-disable-next-line prefer-const
-        let { isMobile, state, openMobile, setOpenMobile } =
-            useStore(SidebarContext);
+        let { isMobile, state } = useStore(SidebarContext);
+        const $mobileTab = useStore(mobileTab);
 
         state = useTutorialStep(
             state,
@@ -195,7 +195,6 @@ const Sidebar = React.forwardRef<
             "expanded",
             "collapsed",
         );
-        openMobile = useTutorialStep(openMobile, SIDEBAR_TUTORIAL_STEPS);
 
         if (collapsible === "none") {
             return (
@@ -213,28 +212,20 @@ const Sidebar = React.forwardRef<
         }
 
         if (isMobile) {
+            // Phone layout: the sidebar is a bottom sheet driven by the tab bar.
             return (
-                <Sheet
-                    open={openMobile}
-                    onOpenChange={setOpenMobile}
-                    {...props}
+                <MobileSheet
+                    open={$mobileTab === "questions"}
+                    onClose={() => mobileTab.set("map")}
                 >
-                    <SheetContent
+                    <div
                         data-sidebar="sidebar"
                         data-mobile="true"
-                        className="w-full bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden z-[1035]"
-                        style={
-                            {
-                                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-                            } as React.CSSProperties
-                        }
-                        side={side}
+                        className="flex w-full flex-col"
                     >
-                        <div className="flex h-full w-full flex-col">
-                            {children}
-                        </div>
-                    </SheetContent>
-                </Sheet>
+                        {children}
+                    </div>
+                </MobileSheet>
             );
         }
 

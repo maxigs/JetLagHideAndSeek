@@ -31,8 +31,8 @@ GitLab Pages, for free, for a small group of players.
 
 **Not built yet**
 
-- Game rooms (live sync between players). Rooms will need the Firebase
-  project from step 4.
+- Game rooms (live sync between players). The Room tab only offers sharing a
+  link for now. Rooms will need the Firebase project from step 4.
 
 ## What you don't need
 

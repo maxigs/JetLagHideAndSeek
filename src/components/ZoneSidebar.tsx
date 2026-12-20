@@ -3,7 +3,6 @@ import * as turf from "@turf/turf";
 import type { Feature, FeatureCollection } from "geojson";
 import L from "leaflet";
 import _ from "lodash";
-import { SidebarCloseIcon } from "lucide-react";
 import osmtogeojson from "osmtogeojson";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -12,7 +11,6 @@ import { DecimalInput } from "@/components/DecimalInput";
 import {
     Sidebar,
     SidebarContent,
-    SidebarContext,
     SidebarGroup,
     SidebarGroupContent,
     SidebarMenu,
@@ -531,12 +529,6 @@ export const ZoneSidebar = () => {
                 <h2 className="mx-2 mt-2 rounded-md bg-primary px-3 py-2 font-display text-2xl font-black uppercase tracking-tight text-primary-foreground">
                     {tz.title}
                 </h2>
-                <SidebarCloseIcon
-                    className="mr-2 visible md:hidden scale-x-[-1]"
-                    onClick={() => {
-                        SidebarContext.get().setOpenMobile(false);
-                    }}
-                />
             </div>
             <SidebarContent ref={sidebarRef}>
                 <ScrollToTop element={sidebarRef} minHeight={500} />

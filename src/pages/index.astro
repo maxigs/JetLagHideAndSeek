@@ -14,6 +14,7 @@ import { QuestionSidebar } from "@/components/QuestionSidebar";
 import { ZoneSidebar } from "@/components/ZoneSidebar";
 import { OptionDrawers } from "@/components/OptionDrawers";
 import { TutorialDialog } from "@/components/TutorialDialog";
+import { MobileShell } from "@/components/MobileShell";
 ---
 
 <Layout className="bg-background">
@@ -27,18 +28,18 @@ import { TutorialDialog } from "@/components/TutorialDialog";
                 >
                     <div class="w-full h-full relative">
                         <div
-                            class="absolute top-[72px] md:top-2 left-2 z-1030 group-[.fullscreen]:hidden"
+                            class="absolute hidden md:block md:top-2 left-2 z-1030 group-[.fullscreen]:hidden"
                             data-tutorial-id="left-sidebar-trigger"
                         >
                             <SidebarTriggerL client:load />
                         </div>
                         <div
-                            class="absolute top-[72px] md:top-2 right-2 z-1030 group-[.fullscreen]:hidden"
+                            class="absolute hidden md:block md:top-2 right-2 z-1030 group-[.fullscreen]:hidden"
                         >
                             <SidebarTriggerR client:load />
                         </div>
                         <div
-                            class="flex shrink max-w-fit z-1030 absolute left-4 right-0 m-auto group-[.fullscreen]:hidden"
+                            class="flex shrink max-w-fit z-1030 absolute left-4 right-0 m-auto max-md:left-0 max-md:right-14 max-md:m-0 group-[.fullscreen]:hidden"
                         >
                             <PlacePicker
                                 client:only
@@ -46,7 +47,7 @@ import { TutorialDialog } from "@/components/TutorialDialog";
                             />
                         </div>
                         <div
-                            class="bottom-5 right-2 mx-auto mb-2 w-fit absolute z-1030 group-[.fullscreen]:hidden"
+                            class="bottom-5 right-2 mx-auto mb-2 w-fit absolute z-1030 max-md:hidden group-[.fullscreen]:hidden"
                         >
                             <OptionDrawers client:load />
                         </div>
@@ -56,6 +57,7 @@ import { TutorialDialog } from "@/components/TutorialDialog";
                         />
                     </div>
                 </div>
+                <MobileShell client:only />
             </main>
             <ZoneSidebar client:only />
             <TutorialDialog client:only />
