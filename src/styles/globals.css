@@ -1,6 +1,67 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@plugin "tailwindcss-animate";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens: the colours point at the light/dark variables below */
+@theme inline {
+    --color-jetlag: #1f2f3f;
+    --color-background: hsl(var(--background));
+    --color-foreground: hsl(var(--foreground));
+
+    --color-card: hsl(var(--card));
+    --color-card-foreground: hsl(var(--card-foreground));
+
+    --color-popover: hsl(var(--popover));
+    --color-popover-foreground: hsl(var(--popover-foreground));
+
+    --color-primary: hsl(var(--primary));
+    --color-primary-foreground: hsl(var(--primary-foreground));
+
+    --color-secondary: hsl(var(--secondary));
+    --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+    --color-muted: hsl(var(--muted));
+    --color-muted-foreground: hsl(var(--muted-foreground));
+
+    --color-accent: hsl(var(--accent));
+    --color-accent-foreground: hsl(var(--accent-foreground));
+
+    --color-destructive: hsl(var(--destructive));
+    --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+    --color-border: hsl(var(--border));
+    --color-input: hsl(var(--input));
+    --color-ring: hsl(var(--ring));
+
+    --color-chart-1: hsl(var(--chart-1));
+    --color-chart-2: hsl(var(--chart-2));
+    --color-chart-3: hsl(var(--chart-3));
+    --color-chart-4: hsl(var(--chart-4));
+    --color-chart-5: hsl(var(--chart-5));
+
+    --color-sidebar: hsl(var(--sidebar-background));
+    --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+    --color-sidebar-primary: hsl(var(--sidebar-primary));
+    --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+    --color-sidebar-accent: hsl(var(--sidebar-accent));
+    --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+    --color-sidebar-border: hsl(var(--sidebar-border));
+    --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+    --font-poppins: "Poppins";
+    --font-oxygen: "Oxygen";
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+}
+
+/*
+  Everything below is plain CSS outside Tailwind's layers on purpose: it
+  must win over Leaflet's and the toasts' own (unlayered) stylesheets.
+*/
 
 html,
 body {
@@ -21,6 +82,32 @@ body {
 
 div.leaflet-control-attribution.leaflet-control {
     z-index: 751;
+}
+
+/* Leaflet controls below the place picker (unlayered, see above) */
+main:not(.fullscreen)
+    .leaflet-control-container
+    .leaflet-top.leaflet-left
+    .leaflet-control {
+    @apply mt-[104px]! md:mt-[40px]!;
+}
+
+main:not(.fullscreen)
+    .leaflet-top
+    .leaflet-control:not(.leaflet-control-easyPrint) {
+    @apply mt-[104px]! md:mt-[40px]!;
+}
+
+div.leaflet-top div.leaflet-control-easyPrint {
+    @apply mt-[140px]! md:mt-[74px]!;
+}
+
+main.fullscreen div.leaflet-control-easyPrint {
+    @apply hidden;
+}
+
+.selected-card-background-temporary {
+    @apply bg-slate-500;
 }
 
 @layer base {
@@ -96,31 +183,6 @@ div.leaflet-control-attribution.leaflet-control {
         --sidebar-accent-foreground: 240 4.8% 95.9%;
         --sidebar-border: 240 3.7% 15.9%;
         --sidebar-ring: 217.2 91.2% 59.8%;
-    }
-
-    main:not(.fullscreen)
-        .leaflet-control-container
-        .leaflet-top.leaflet-left
-        .leaflet-control {
-        @apply !mt-[104px] md:!mt-[40px];
-    }
-
-    main:not(.fullscreen)
-        .leaflet-top
-        .leaflet-control:not(.leaflet-control-easyPrint) {
-        @apply !mt-[104px] md:!mt-[40px];
-    }
-
-    div.leaflet-top div.leaflet-control-easyPrint {
-        @apply !mt-[140px] md:!mt-[74px];
-    }
-
-    main.fullscreen div.leaflet-control-easyPrint {
-        @apply hidden;
-    }
-
-    .selected-card-background-temporary {
-        @apply bg-slate-500;
     }
 }
 

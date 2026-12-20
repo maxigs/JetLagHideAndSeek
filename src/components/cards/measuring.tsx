@@ -103,7 +103,7 @@ export const MeasuringQuestionComponent = ({
                     <SidebarMenuItem className={MENU_ITEM_CLASSNAME}>
                         <Suspense
                             fallback={
-                                <div className="flex items-center justify-center w-full h-[3rem]">
+                                <div className="flex items-center justify-center w-full h-12">
                                     <svg
                                         xmlns="http://www.w3.org/2000/svg"
                                         width="24"
@@ -391,14 +391,14 @@ const AdminZoneNameDisplay = ({ data }: { data: MeasuringQuestion }) => {
 
     if (!zoneInfo) {
         return (
-            <div className="flex items-center justify-center w-full h-[3rem] text-muted-foreground text-sm">
+            <div className="flex items-center justify-center w-full h-12 text-muted-foreground text-sm">
                 No zone found
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col items-center w-full h-[3rem]">
+        <div className="flex flex-col items-center w-full h-12">
             <Label className="text-xs text-muted-foreground">Zone</Label>
             <span className="font-medium text-sm truncate max-w-full">
                 {zoneInfo.name}

@@ -1,7 +1,7 @@
 // @ts-check
 import partytown from "@astrojs/partytown";
 import react from "@astrojs/react";
-import tailwind from "@astrojs/tailwind";
+import tailwindcss from "@tailwindcss/vite";
 import AstroPWA from "@vite-pwa/astro";
 import { defineConfig } from "astro/config";
 
@@ -9,9 +9,6 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
     integrations: [
         react(),
-        tailwind({
-            applyBaseStyles: false,
-        }),
         partytown({
             config: {
                 forward: ["dataLayer.push"],
@@ -49,4 +46,7 @@ export default defineConfig({
     },
     site: "https://taibeled.github.io",
     base: "JetLagHideAndSeek",
+    vite: {
+        plugins: [tailwindcss()],
+    },
 });
