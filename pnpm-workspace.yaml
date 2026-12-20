@@ -6,3 +6,8 @@ allowBuilds:
 overrides:
     # osmtogeojson pins an old xmldom with known advisories; 0.8.x is compatible
     "@xmldom/xmldom": "^0.8.15"
+
+patchedDependencies:
+    # Imports a default export leaflet-draw does not have; Vite 8 (Rolldown)
+    # treats that as an error. The import is only needed for its side effect.
+    react-leaflet-draw@0.21.0: patches/react-leaflet-draw@0.21.0.patch

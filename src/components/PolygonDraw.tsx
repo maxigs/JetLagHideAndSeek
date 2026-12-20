@@ -7,7 +7,7 @@ import type {
     MultiPolygon,
     Polygon as GeoJSONPolygon,
 } from "geojson";
-import * as L from "leaflet";
+import L from "leaflet";
 import _ from "lodash";
 import { useEffect, useRef, useState } from "react";
 import { FeatureGroup, Marker, Polygon, Polyline } from "react-leaflet";
