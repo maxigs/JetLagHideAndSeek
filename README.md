@@ -73,7 +73,7 @@ Even if you're not a programmer, you can still help by further documenting the u
 
 ## Developer Workflow
 
-To develop this website, you need to have [git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/) (version 24 or earlier), and [pnpm](https://pnpm.io/installation) installed. You should then start by cloning this repository and entering the directory:
+To develop this website, you need to have [git](https://git-scm.com/downloads), [Node.js](https://nodejs.org/) (version 22.23 or newer, below 25; CI uses 24), and [pnpm](https://pnpm.io/installation) installed. You should then start by cloning this repository and entering the directory:
 
 ```bash
 git clone https://github.com/taibeled/JetLagHideAndSeek.git
@@ -92,7 +92,11 @@ You can now host the website as you make modifications:
 pnpm dev
 ```
 
-After making any modifications, please run `pnpm lint` to have your code automatically formatted and errors spotted.
+Then open <http://localhost:4321/JetLagHideAndSeek/>. The site is served under the `/JetLagHideAndSeek` base path, so `http://localhost:4321/` alone does not show it. Changes appear in the browser as you save.
+
+Before committing, run `pnpm check`. It runs lint, formatting, the type check and the tests without changing any files, the same checks CI runs before every deploy. `pnpm lint` fixes formatting and lint errors automatically, and `pnpm test` runs the tests in watch mode.
+
+To host your own copy on GitLab Pages, see [DEPLOY.md](DEPLOY.md).
 
 ## Contributors
 
