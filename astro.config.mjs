@@ -15,6 +15,16 @@ export default defineConfig({
             },
         }),
         AstroPWAIntegration({
+            // A new deploy installs in the background and is used from the
+            // next visit on. No forced reload: that would interrupt a game.
+            registerType: "autoUpdate",
+            injectRegister: "script-defer",
+            generateSW: {
+                // Partytown (analytics) is loaded from the network as before;
+                // its sandbox page would be precached under a URL that does
+                // not exist, and one failing entry stops the worker installing
+                globIgnores: ["**/node_modules/**", "~partytown/**"],
+            },
             manifest: {
                 name: "Jet Lag Hide and Seek Map Generator",
                 short_name: "Map Generator",
