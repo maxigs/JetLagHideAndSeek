@@ -27,20 +27,23 @@ GitLab Pages, for free, for a small group of players.
 1. [Create a GitLab account and project](#1-create-a-gitlab-account-and-project)
 2. [Push the code to GitLab](#2-push-the-code-to-gitlab)
 3. [Check the Pages settings](#3-check-the-pages-settings)
-4. Later, for game rooms: [create a Firebase project](#4-later-firebase-for-game-rooms)
+4. Optional, for game rooms: [create a Firebase project](#4-optional-firebase-for-game-rooms)
 
-**Not built yet**
+**In progress**
 
-- Game rooms (live sync between players). The Room tab only offers sharing a
-  link for now. Rooms will need the Firebase project from step 4.
+- Game rooms: creating a room, invite link / QR code and the lobby (players,
+  teams) work with the Firebase project from step 4. Live questions, timers and
+  locations come next. Without Firebase the Room tab offers sharing the game as
+  a link.
 
 ## What you don't need
 
-- **No server and no database for the current app.** The browser talks
-  directly to free public services:
+- **No server of your own.** The browser talks directly to free public
+  services:
     - OpenStreetMap Overpass (map data for questions)
     - Photon by komoot (place search)
     - CARTO (map tiles)
+    - for game rooms only: your own Firebase project (step 4)
 - **No GitHub account.** GitLab alone is enough.
 - **No paid plans.** GitLab Free and Firebase's free Spark plan cover a small
   group of players.
@@ -116,31 +119,24 @@ the pipeline again.
 
 If you add analytics, your players' data goes to that service: tell them.
 
-## 4. Later: Firebase for game rooms
+## 4. Optional: Firebase for game rooms
 
-Game rooms are not built yet. When they are, they will use Firebase (by
-Google) as the backend: Firebase stores the room and keeps everyone in sync,
-and its security rules make sure seekers can never read the hider's location.
-You don't run a server: the website talks to Firebase directly.
+Game rooms use Firebase (by Google) as the backend: Firebase stores the room
+and keeps everyone in sync, and its security rules decide who may read and
+change what. You don't run a server: the website talks to Firebase directly.
 
-When the rooms work starts, do this:
-
-1. Sign in at <https://console.firebase.google.com> with a Google account.
-2. **Create a project** (any name). Google Analytics for the project can be
-   turned off. Stay on the free **Spark** plan, which needs no card.
-3. **Add a web app** (the `</>` icon on the project overview). Don't tick
-   "Firebase Hosting". Copy the `firebaseConfig` values it shows. These are
-   not secrets: they are safe to put in a public website.
-4. **Build → Authentication → Get started → Sign-in method**: enable
-   **Anonymous**. Players then join a room without creating an account.
-5. **Authentication → Settings → Authorized domains**: add your Pages domain
+1. Set up the Firebase project as described under
+   [Game rooms](README.md#game-rooms-optional) in the README (project, web
+   app, Anonymous sign-in, Realtime Database, rules from
+   `database.rules.json`).
+2. **Authentication → Settings → Authorized domains**: add your Pages domain
    (e.g. `jetlaghideandseek-<id>.gitlab.io` or `<user>.gitlab.io`).
-6. **Build → Realtime Database → Create database**: pick a location close to
-   your players (e.g. `europe-west1` for Europe) and start in **locked mode**.
-   The app will ship its own security rules.
-
-The config values will then go into CI/CD variables like the ones above. The
-exact variable names will be added here once the rooms code exists.
+3. In GitLab, **Settings → CI/CD → Variables**: add the five
+   `PUBLIC_FIREBASE_*` variables from the README with the values of your web
+   app's `firebaseConfig`. They are not secret (they end up in the website),
+   so they don't need to be masked.
+4. Run the pipeline again (**Build → Pipelines → Run pipeline**). The Room tab
+   then offers "Create room".
 
 Free limits (Spark plan) are far above what a few players use. Firebase Cloud
 Functions are not needed and would require a paid plan.

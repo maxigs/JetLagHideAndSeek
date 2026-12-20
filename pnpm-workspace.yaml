@@ -2,6 +2,11 @@ allowBuilds:
     "@vaadin/vaadin-usage-statistics": true
     esbuild: true
     sharp: true
+    # Not needed: copies FIREBASE_WEBAPP_CONFIG (Firebase App Hosting) into the
+    # package; we configure Firebase through PUBLIC_FIREBASE_* variables
+    "@firebase/util": false
+    # Not needed: only prints version warnings
+    protobufjs: false
 
 overrides:
     # osmtogeojson pins an old xmldom with known advisories; 0.8.x is compatible

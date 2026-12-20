@@ -1,0 +1,54 @@
+{
+    "rules": {
+        "rooms": {
+            "$roomId": {
+                ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+                ".write": "auth != null && ((!data.exists() && newData.child('meta/host').val() === auth.uid && newData.child('members').child(auth.uid).exists()) || (!newData.exists() && data.child('meta/host').val() === auth.uid))",
+                ".validate": "$roomId.length === 20 && $roomId.matches(/^[A-Za-z0-9]+$/) && newData.hasChildren(['meta'])",
+                "meta": {
+                    ".validate": "!data.exists() && newData.hasChildren(['host', 'createdAt'])",
+                    "host": {
+                        ".validate": "newData.isString()"
+                    },
+                    "createdAt": {
+                        ".validate": "newData.isNumber() && newData.val() <= now"
+                    },
+                    "$other": {
+                        ".validate": false
+                    }
+                },
+                "members": {
+                    "$uid": {
+                        ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($roomId).child('meta').exists()",
+                        ".validate": "newData.hasChildren(['name', 'color', 'joinedAt'])",
+                        "name": {
+                            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+                        },
+                        "color": {
+                            ".validate": "newData.isString() && newData.val().length === 7 && newData.val().matches(/^#[0-9a-f]+$/)"
+                        },
+                        "team": {
+                            ".write": "auth != null && data.parent().exists() && root.child('rooms').child($roomId).child('meta/host').val() === auth.uid",
+                            ".validate": "(newData.val() === 'hiders' || newData.val() === 'seekers') && (newData.val() === data.val() || root.child('rooms').child($roomId).child('meta/host').val() === auth.uid)"
+                        },
+                        "online": {
+                            ".validate": "newData.isBoolean()"
+                        },
+                        "joinedAt": {
+                            ".validate": "newData.isNumber() && newData.val() <= now"
+                        },
+                        "lastSeen": {
+                            ".validate": "newData.isNumber() && newData.val() <= now"
+                        },
+                        "$other": {
+                            ".validate": false
+                        }
+                    }
+                },
+                "$other": {
+                    ".validate": false
+                }
+            }
+        }
+    }
+}

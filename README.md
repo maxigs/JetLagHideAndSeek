@@ -98,6 +98,41 @@ Before committing, run `pnpm check`. It runs lint, formatting, the type check an
 
 To host your own copy on GitLab Pages, see [DEPLOY.md](DEPLOY.md).
 
+### Game rooms (optional)
+
+Game rooms let everyone play the same game live on their phones: one player creates a room and the others join with an invite link or QR code. Rooms need a free [Firebase](https://firebase.google.com) project of your own. Without one the app works as before, and the Room tab only offers sharing the game as a link or file.
+
+1. Sign in at <https://console.firebase.google.com> and **create a project**. Google Analytics can be turned off. The free **Spark** plan is enough and needs no card.
+2. **Add a web app** (the `</>` icon on the project overview), without Firebase Hosting.
+3. **Build → Authentication → Get started → Sign-in method**: enable **Anonymous**. Players then join without an account.
+4. **Build → Realtime Database → Create database**: pick a location near your players (e.g. `europe-west1`) and start in **locked mode**.
+5. **Realtime Database → Rules**: replace the rules with the contents of [`database.rules.json`](database.rules.json) and click **Publish**. Do this again whenever that file changes.
+6. Copy `.env.example` to `.env` and fill it in from **Project settings → General → Your apps → SDK setup and configuration → Config**, then restart `pnpm dev`. Open the config after step 4: only then does it include `databaseURL` (also shown at the top of **Realtime Database → Data**). `.env` is never committed.
+
+    | `firebaseConfig` | `.env`                         |
+    | ---------------- | ------------------------------ |
+    | `apiKey`         | `PUBLIC_FIREBASE_API_KEY`      |
+    | `authDomain`     | `PUBLIC_FIREBASE_AUTH_DOMAIN`  |
+    | `databaseURL`    | `PUBLIC_FIREBASE_DATABASE_URL` |
+    | `projectId`      | `PUBLIC_FIREBASE_PROJECT_ID`   |
+    | `appId`          | `PUBLIC_FIREBASE_APP_ID`       |
+
+7. For a hosted copy, the build in CI can't see your `.env`: set the same five `PUBLIC_FIREBASE_*` variables there, and add your site's domain under **Authentication → Settings → Authorized domains**.
+    - GitHub Pages: **Settings → Secrets and variables → Actions → Variables → New repository variable** for each one. The deploy workflow passes them to the build.
+    - GitLab Pages: see [DEPLOY.md](DEPLOY.md).
+
+The config values are not secret: they end up in the built website anyway. The security rules protect the data: only players in a room can read it, players can only change their own entry, and only the host can set teams or delete the room. Rooms are phones only (the phone layout); `pnpm dev --host` lets phones on your Wi-Fi open the dev server.
+
+#### Sharing one Firebase project (optional)
+
+By default every fork or hosted copy uses its own Firebase project, set up as above. A group working together can also share one project instead:
+
+- Everyone puts the same values into their own `.env` (and their CI variables). Any copy with these values uses the project; that needs no Firebase account.
+- To let someone else into the Firebase console (to publish rules or check usage), the owner adds them under **Project settings → Users and permissions → Add member**. Editor can change rules, Viewer can only look.
+- There is only one set of rules per project. Whoever changes `database.rules.json` publishes it, and the rules must still work for the copies that run older code.
+- Add the domain of every hosted copy under **Authentication → Settings → Authorized domains**.
+- All copies then share one database and its free limits. Rooms stay separate: a room is only reachable with its invite link.
+
 ## Contributors
 
 A great deal of appreciation goes out to these individuals who have helped to create this tool:
